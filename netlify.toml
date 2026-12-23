@@ -1,0 +1,4 @@
+# The live site uses the production Convex deployment. This overrides the Netlify dashboard.
+# Convex functions are deployed separately with `bunx convex deploy`.
+[context.production.environment]
+VITE_CONVEX_URL = "https://capable-spaniel-393.convex.cloud"
