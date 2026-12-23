@@ -36,7 +36,7 @@ export default function AuthPage({ flow }: { flow: "signIn" | "signUp" }) {
         cause instanceof ConvexError && typeof cause.data === "string"
           ? cause.data
           : signup
-            ? "Could not create your account. Use your approved email, or log in if you already have an account."
+            ? "Something went wrong and your account was not created. Try again, or log in if you already have an account."
             : "Could not log in. Check your email and password.",
       )
     } finally {
