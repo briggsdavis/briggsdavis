@@ -24,7 +24,9 @@ export default function InquiryForm() {
   const [error, setError] = useState("")
   const [inView, setInView] = useState(false)
   const [transitionFinished, setTransitionFinished] = useState(
-    () => !document.documentElement.classList.contains("page-transition-active"),
+    () =>
+      typeof document === "undefined" ||
+      !document.documentElement.classList.contains("page-transition-active"),
   )
   const entryVisible = inView && transitionFinished
 

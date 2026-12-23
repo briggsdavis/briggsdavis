@@ -34,7 +34,8 @@ export default function LiveProjectCaseStudy({
           {project.coverUrl ? (
             <img
               src={project.coverUrl}
-              alt={project.title}
+              alt={`Screenshot of the ${project.title} project`}
+              fetchPriority="high"
               data-project-morph-target={project.slug}
               className="w-full"
             />

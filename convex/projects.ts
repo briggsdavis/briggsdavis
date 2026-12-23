@@ -56,7 +56,7 @@ export const generateUploadUrl = mutation({
   },
 })
 
-type ProjectInput = Omit<Doc<"projects">, "_id" | "_creationTime" | "slug">
+type ProjectInput = Omit<Doc<"projects">, "_id" | "_creationTime" | "slug" | "updatedAt">
 
 async function validateProject(ctx: MutationCtx, args: ProjectInput) {
   const title = args.title.trim()
@@ -102,7 +102,7 @@ async function validateProject(ctx: MutationCtx, args: ProjectInput) {
 }
 
 export const create = mutation({
-  args: project.omit("_id", "_creationTime", "slug").fields,
+  args: project.omit("_id", "_creationTime", "slug", "updatedAt").fields,
   returns: v.id("projects"),
   handler: async (ctx, args) => {
     await requireAdmin(ctx)
@@ -118,12 +118,12 @@ export const create = mutation({
     if (existing)
       throw new ConvexError("That title produces an existing project URL. Choose another title.")
 
-    return await ctx.db.insert("projects", { ...fields, slug })
+    return await ctx.db.insert("projects", { ...fields, slug, updatedAt: Date.now() })
   },
 })
 
 export const update = mutation({
-  args: project.omit("_creationTime", "slug").fields,
+  args: project.omit("_creationTime", "slug", "updatedAt").fields,
   returns: v.null(),
   handler: async (ctx, { _id, ...args }) => {
     await requireAdmin(ctx)
@@ -132,7 +132,7 @@ export const update = mutation({
     if (!existing) throw new ConvexError("Project not found.")
 
     const fields = await validateProject(ctx, args)
-    await ctx.db.patch("projects", _id, fields)
+    await ctx.db.patch("projects", _id, { ...fields, updatedAt: Date.now() })
 
     return null
   },
@@ -165,15 +165,15 @@ async function withImages(ctx: QueryCtx, item: Doc<"projects">) {
   return { ...item, coverUrl, galleryUrls }
 }
 
-const projectCard = project.pick("slug", "title", "category", "summary").extend({
+const projectCard = project.pick("slug", "title", "category", "summary", "updatedAt").extend({
   coverUrl: v.union(v.string(), v.null()),
 })
 
 async function withCover(
   ctx: QueryCtx,
-  { slug, title, category, summary, cover }: Doc<"projects">,
+  { slug, title, category, summary, cover, updatedAt }: Doc<"projects">,
 ) {
-  return { slug, title, category, summary, coverUrl: await ctx.storage.getUrl(cover) }
+  return { slug, title, category, summary, updatedAt, coverUrl: await ctx.storage.getUrl(cover) }
 }
 
 export const all = query({

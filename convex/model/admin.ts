@@ -1,4 +1,9 @@
 import { ConvexError, type Value } from "convex/values"
+import type { MutationCtx, QueryCtx } from "../_generated/server"
+
+export async function requireAdmin(ctx: QueryCtx | MutationCtx) {
+  if (!(await ctx.auth.getUserIdentity())) throw new ConvexError("Log in to continue.")
+}
 
 export function adminProfile(params: Record<string, Value | undefined>) {
   const email = typeof params.email === "string" ? params.email.trim().toLowerCase() : ""

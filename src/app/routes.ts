@@ -13,6 +13,10 @@ export const routes = {
   adminInquiries: "/admin/inquiries",
   adminNewProject: "/admin/projects/new",
   adminEditProject: (slug: string) => `/admin/projects/${slug}/edit`,
+  adminOngoing: "/admin/ongoing",
+  adminNewOngoing: "/admin/ongoing/new",
+  adminOngoingProject: (id: string) => `/admin/ongoing/${id}`,
+  adminResources: "/admin/resources",
 } as const
 
 export const primaryNavigation = [

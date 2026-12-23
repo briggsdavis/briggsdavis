@@ -1,12 +1,12 @@
-import { useQuery } from "convex/react"
 import { Link, useParams } from "react-router"
 import { routes } from "@/app/routes"
 import LiveProjectCaseStudy from "@/components/live-project-case-study"
+import { usePublicQuery } from "@/lib/public-query"
 import { api } from "../../convex/_generated/api"
 
 const WorkDetail = () => {
   const { id } = useParams<{ id: string }>()
-  const project = useQuery(api.projects.single, id ? { slug: id } : "skip")
+  const project = usePublicQuery(api.projects.single, id ? { slug: id } : "skip")
 
   if (!id || project === null) {
     return (

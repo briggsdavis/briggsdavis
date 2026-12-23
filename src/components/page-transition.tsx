@@ -93,7 +93,7 @@ const PageTransition = () => {
         !anchor ||
         anchor.target ||
         anchor.download ||
-        anchor.dataset.noPageTransition !== undefined
+        anchor.closest("[data-no-page-transition]")
       )
         return
 

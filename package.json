@@ -6,7 +6,7 @@
     "dev": "bun --parallel dev:vite dev:convex",
     "dev:vite": "vite",
     "dev:convex": "convex dev",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx",
     "preview": "vite preview",
     "lint": "oxlint",
     "format": "oxfmt"

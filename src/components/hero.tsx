@@ -32,14 +32,15 @@ const Hero = () => {
           </div>
         </div>
 
-        <p
+        <h1
+          data-text-body
           className={`max-w-2xl pt-7 text-left text-xl leading-snug font-bold tracking-wide text-foreground uppercase md:text-2xl ${
             playHeroIntro ? "hero-copy-intro" : ""
           }`}
         >
           We’re a small team building websites, apps, and custom software. Work directly with us,
           from the first conversation to launch.
-        </p>
+        </h1>
       </div>
     </section>
   )

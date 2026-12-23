@@ -1,10 +1,10 @@
-import { useQuery } from "convex/react"
 import type { FunctionReturnType } from "convex/server"
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { MouseEvent } from "react"
 import { Link, useNavigate } from "react-router"
 import { routes } from "@/app/routes"
 import { openProjectWithMorph } from "@/lib/project-transition"
+import { usePublicQuery } from "@/lib/public-query"
 import { api } from "../../convex/_generated/api"
 
 type FeaturedProject = FunctionReturnType<typeof api.projects.featured>[number]
@@ -14,7 +14,9 @@ const ProjectCard = ({ project }: { project: FeaturedProject }) => {
   const imageRef = useRef<HTMLImageElement | null>(null)
   const revealRef = useRef<HTMLDivElement | null>(null)
   const [visible, setVisible] = useState(
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   )
 
   useEffect(() => {
@@ -63,7 +65,7 @@ const ProjectCard = ({ project }: { project: FeaturedProject }) => {
             <img
               ref={imageRef}
               src={project.coverUrl}
-              alt={project.title}
+              alt={`Screenshot of the ${project.title} project`}
               loading="lazy"
               decoding="async"
               className="h-full w-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025] motion-reduce:transition-none"
@@ -86,7 +88,7 @@ const ProjectCard = ({ project }: { project: FeaturedProject }) => {
 }
 
 const ApproachSelectedWork = () => {
-  const featured = useQuery(api.projects.featured)
+  const featured = usePublicQuery(api.projects.featured, {})
   const projects = featured?.slice(0, 3) ?? []
 
   return (

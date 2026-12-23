@@ -54,7 +54,7 @@ export default function Inquiry({ inquiry }: { inquiry: Doc<"inquiries"> }) {
         <a href={`mailto:${inquiry.email}`} className="text-sm wrap-anywhere">
           {inquiry.email}
         </a>
-        <p className="mt-5 max-w-3xl leading-relaxed wrap-anywhere whitespace-pre-wrap">
+        <p className="mt-5 max-w-5xl leading-relaxed wrap-anywhere whitespace-pre-wrap">
           {inquiry.idea}
         </p>
         <button

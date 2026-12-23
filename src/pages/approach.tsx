@@ -112,30 +112,32 @@ const ApproachPage = () => {
                 const active = activePhase === index
                 return (
                   <article key={phase.number} className="border-b border-border/60 first:border-t">
-                    <button
-                      type="button"
-                      data-phase-index={index}
-                      onClick={scrollToPhase}
-                      aria-expanded={active}
-                      className="group flex w-full items-center gap-5 py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-4 md:py-6"
-                    >
-                      <span className="w-7 shrink-0 text-xs text-muted-foreground">
-                        {phase.number}
-                      </span>
-                      <h2
-                        className={`text-[clamp(1.65rem,3vw,3rem)] leading-none font-semibold tracking-tight transition-colors duration-500 ${
-                          active ? "text-foreground" : "text-muted-foreground/55"
-                        }`}
+                    <h2>
+                      <button
+                        type="button"
+                        data-phase-index={index}
+                        onClick={scrollToPhase}
+                        aria-expanded={active}
+                        className="group flex w-full items-center gap-5 py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-4 md:py-6"
                       >
-                        {phase.title}
-                      </h2>
-                      <span
-                        aria-hidden="true"
-                        className={`ml-auto text-2xl font-light transition-transform duration-500 ${active ? "rotate-45" : ""}`}
-                      >
-                        +
-                      </span>
-                    </button>
+                        <span className="w-7 shrink-0 text-xs text-muted-foreground">
+                          {phase.number}
+                        </span>
+                        <span
+                          className={`text-[clamp(1.65rem,3vw,3rem)] leading-none font-semibold tracking-tight transition-colors duration-500 ${
+                            active ? "text-foreground" : "text-muted-foreground/55"
+                          }`}
+                        >
+                          {phase.title}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className={`ml-auto text-2xl font-light transition-transform duration-500 ${active ? "rotate-45" : ""}`}
+                        >
+                          +
+                        </span>
+                      </button>
+                    </h2>
                     <div
                       className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         active ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"

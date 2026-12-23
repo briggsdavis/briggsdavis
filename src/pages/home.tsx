@@ -7,14 +7,14 @@ import Services from "@/components/services"
 
 const Home = () => {
   return (
-    <main className="min-h-screen">
+    <div className="min-h-screen">
       <Hero />
       <Services />
       <OurPromise />
       <FeaturedWork />
       <CTA />
       <Footer />
-    </main>
+    </div>
   )
 }
 

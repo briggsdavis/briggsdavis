@@ -1,19 +1,16 @@
 import { useAuthActions } from "@convex-dev/auth/react"
 import { useConvexAuth } from "convex/react"
-import { ArrowUpRight } from "lucide-react"
+import { ArrowUpRight, Menu, X } from "lucide-react"
 import { useEffect, useState } from "react"
-import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router"
+import { Link, Navigate, Outlet, useLocation } from "react-router"
 import { routes } from "@/app/routes"
-
-const navigation = [
-  { label: "Projects", to: routes.admin },
-  { label: "Inquiries", to: routes.adminInquiries },
-]
+import AdminSidebar from "@/components/admin-sidebar"
 
 export default function AdminLayout() {
   const { isLoading, isAuthenticated } = useConvexAuth()
   const { signOut } = useAuthActions()
   const { pathname } = useLocation()
+  const [menuOpen, setMenuOpen] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState("")
 
@@ -45,7 +42,7 @@ export default function AdminLayout() {
   if (!isAuthenticated) return <Navigate to={routes.login} replace />
 
   return (
-    <div className="min-h-svh bg-background">
+    <div className="min-h-svh bg-background" data-no-page-transition>
       <meta name="robots" content="noindex, nofollow" />
       <a
         href="#admin-content"
@@ -54,66 +51,64 @@ export default function AdminLayout() {
         Skip to content
       </a>
 
-      <header className="border-b border-border/40">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 px-6 pt-6 sm:px-10 md:h-24 md:flex-nowrap md:py-0">
+      <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-4 border-b border-border/40 bg-background px-4 sm:px-6">
+        <Link
+          to={routes.admin}
+          className="flex items-center gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4"
+          aria-label="Briggs Davis studio"
+        >
+          <img src="/brand/logo.png" alt="" className="size-8 object-contain" />
+          <span className="text-lg font-semibold tracking-tight">Studio</span>
+        </Link>
+
+        <div className="flex items-center gap-4 text-sm sm:gap-6">
           <Link
-            to={routes.admin}
-            className="flex items-center gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4"
-            aria-label="Briggs Davis studio"
+            to={routes.home}
+            className="inline-flex min-h-11 items-center gap-1.5 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4"
           >
-            <img src="/brand/logo.png" alt="" className="size-8 object-contain" />
-            <span className="text-lg font-semibold tracking-tight">Studio</span>
+            View site <ArrowUpRight aria-hidden="true" className="size-3.5" />
           </Link>
-
-          <nav
-            aria-label="Admin"
-            className="order-last mt-6 flex w-full gap-1 pb-3 md:order-none md:mt-0 md:w-auto md:pb-0"
+          <button
+            type="button"
+            onClick={logout}
+            disabled={pending}
+            className="min-h-11 font-medium focus-visible:outline-2 focus-visible:outline-offset-4 disabled:opacity-50"
           >
-            {navigation.map(({ label, to }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={to === routes.admin && !pathname.startsWith(`${routes.admin}/projects/`)}
-                className={({ isActive }) =>
-                  `rounded-full px-5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${isActive ? "bg-black text-white" : "text-muted-foreground hover:bg-card hover:text-foreground"}`
-                }
-              >
-                {label}
-              </NavLink>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-5 text-sm">
-            <Link
-              to={routes.home}
-              className="inline-flex min-h-11 items-center gap-1.5 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4"
-            >
-              View site <ArrowUpRight aria-hidden="true" className="size-3.5" />
-            </Link>
-            <button
-              type="button"
-              onClick={logout}
-              disabled={pending}
-              className="min-h-11 font-medium focus-visible:outline-2 focus-visible:outline-offset-4 disabled:opacity-50"
-            >
-              {pending ? "Logging out…" : "Log out"}
-            </button>
-          </div>
+            {pending ? "Logging out…" : "Log out"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-expanded={menuOpen}
+            aria-controls="admin-sidebar"
+            aria-label="Menu"
+            className="-mr-2 flex size-11 items-center justify-center rounded-full focus-visible:outline-2 md:hidden"
+          >
+            {menuOpen ? (
+              <X aria-hidden="true" className="size-5" />
+            ) : (
+              <Menu aria-hidden="true" className="size-5" />
+            )}
+          </button>
         </div>
       </header>
 
-      <main
-        id="admin-content"
-        tabIndex={-1}
-        className="mx-auto max-w-7xl px-6 py-12 outline-none sm:px-10 sm:py-20"
-      >
-        {error ? (
-          <p role="alert" className="mb-8 text-sm text-red-800">
-            {error}
-          </p>
-        ) : null}
-        <Outlet />
-      </main>
+      <div className="md:flex">
+        <AdminSidebar menuOpen={menuOpen} closeMenu={() => setMenuOpen(false)} />
+
+        <main
+          id="admin-content"
+          tabIndex={-1}
+          className="min-w-0 flex-1 px-4 py-8 outline-none sm:px-6 sm:py-10"
+        >
+          {error ? (
+            <p role="alert" className="mb-8 text-sm text-red-800">
+              {error}
+            </p>
+          ) : null}
+          <Outlet />
+        </main>
+      </div>
     </div>
   )
 }

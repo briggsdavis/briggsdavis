@@ -8,7 +8,9 @@ const SKIP_SELECTOR =
 const wrapWords = (element: HTMLElement) => {
   if (element.dataset.textRevealReady !== undefined || element.closest(SKIP_SELECTOR)) return
 
-  const type = element.matches(TITLE_SELECTOR) ? "title" : "body"
+  // data-text-body keeps the body animation on a heading that is styled as body copy.
+  const type =
+    element.matches(TITLE_SELECTOR) && element.dataset.textBody === undefined ? "title" : "body"
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
   const textNodes: Text[] = []
 

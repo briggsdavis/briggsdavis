@@ -13,6 +13,7 @@ const Layout = () => {
   const location = useLocation()
   const [playHeroIntro, setPlayHeroIntro] = useState(
     () =>
+      typeof window !== "undefined" &&
       location.pathname === routes.home &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
       window.sessionStorage.getItem(HERO_INTRO_SESSION_KEY) !== "true",

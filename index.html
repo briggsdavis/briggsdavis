@@ -5,49 +5,27 @@
     <link rel="icon" type="image/png" href="/brand/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Primary Meta Tags -->
-    <title>Briggs Davis</title>
-    <meta
-      name="description"
-      content="Briggs Davis designs and builds distinctive websites, web applications, and native mobile products."
-    />
+    <!-- Replaced per page by src/entry-server.tsx, then kept current by src/app/metadata.tsx. -->
+    <!--seo-start-->
+    <title data-seo>Briggs Davis</title>
+    <!--seo-end-->
 
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://briggsdavis.com/" />
-    <meta property="og:title" content="Briggs Davis" />
-    <meta
-      property="og:description"
-      content="Briggs Davis designs and builds distinctive websites, web applications, and native mobile products."
-    />
-    <meta property="og:image" content="https://briggsdavis.com/brand/logo.png" />
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://briggsdavis.com/" />
-    <meta name="twitter:title" content="Briggs Davis" />
-    <meta
-      name="twitter:description"
-      content="Briggs Davis designs and builds distinctive websites, web applications, and native mobile products."
-    />
-    <meta name="twitter:image" content="https://briggsdavis.com/brand/logo.png" />
-
-    <!-- Canonical -->
-    <link rel="canonical" href="https://briggsdavis.com/" />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "ProfessionalService",
-        "name": "Briggs Davis",
-        "url": "https://briggsdavis.com/",
-        "description": "Briggs Davis designs and builds distinctive websites, web applications, and native mobile products.",
-        "email": "maxwell.alexander.briggs@gmail.com"
+    <!-- The server HTML is for crawlers and visitors without JavaScript. Browsers keep it hidden
+    until the app takes over, so entrance animations start from a blank page. -->
+    <style>
+      html.app-loading #root {
+        visibility: hidden;
       }
+    </style>
+    <script>
+      document.documentElement.classList.add("app-loading")
+      setTimeout(() => document.documentElement.classList.remove("app-loading"), 4000)
     </script>
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root"><!--app-html--></div>
+    <!--app-data-->
     <script src="src/main.tsx" type="module"></script>
   </body>
 </html>

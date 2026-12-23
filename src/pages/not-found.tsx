@@ -4,7 +4,7 @@ import { routes } from "@/app/routes"
 
 const NotFound = () => {
   return (
-    <main className="flex min-h-screen items-center justify-center px-6 pt-24 pb-16">
+    <div className="flex min-h-screen items-center justify-center px-6 pt-24 pb-16">
       <div className="w-full max-w-md text-center">
         <p className="mb-6 font-eyebrow text-xs font-medium tracking-widest text-muted-foreground uppercase">
           404 / Not Found
@@ -31,7 +31,7 @@ const NotFound = () => {
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   )
 }
 

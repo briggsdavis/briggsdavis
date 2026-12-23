@@ -1,16 +1,16 @@
-import { useQuery } from "convex/react"
 import { ArrowUpRight } from "lucide-react"
 import { useRef } from "react"
 import { Link, useNavigate } from "react-router"
 import { routes } from "@/app/routes"
 import { Reveal } from "@/components/reveal"
 import { openProjectWithMorph } from "@/lib/project-transition"
+import { usePublicQuery } from "@/lib/public-query"
 import { api } from "../../convex/_generated/api"
 
 const FeaturedWork = () => {
   const imageRefs = useRef<(HTMLImageElement | null)[]>([])
   const navigate = useNavigate()
-  const featured = useQuery(api.projects.featured)
+  const featured = usePublicQuery(api.projects.featured, {})
 
   const openProject = (
     event: React.MouseEvent<HTMLAnchorElement>,
@@ -59,7 +59,7 @@ const FeaturedWork = () => {
                           imageRefs.current[index] = element
                         }}
                         src={project.coverUrl}
-                        alt={project.title}
+                        alt={`Screenshot of the ${project.title} project`}
                         loading="lazy"
                         decoding="async"
                         className="h-full w-full object-cover object-top"

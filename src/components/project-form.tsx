@@ -4,13 +4,12 @@ import { ConvexError } from "convex/values"
 import { useRef, useState, type FormEvent } from "react"
 import { Link, useNavigate } from "react-router"
 import { routes } from "@/app/routes"
+import { inputClass } from "@/lib/input-class"
 import { api } from "../../convex/_generated/api"
 import type { Id } from "../../convex/_generated/dataModel"
 import ProjectImages from "./project-images"
 
 const imageTypes = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"]
-const inputClass =
-  "w-full rounded-xl border border-border/60 bg-card/40 px-4 py-3.5 text-base outline-none transition-colors focus:border-foreground focus:bg-white"
 
 export default function ProjectForm({
   project,
@@ -113,7 +112,7 @@ export default function ProjectForm({
   }
 
   return (
-    <section className="mx-auto max-w-3xl">
+    <section>
       <title>{`${project ? "Edit project" : "New project"} | Briggs Davis`}</title>
 
       {pending ? (
@@ -131,7 +130,7 @@ export default function ProjectForm({
       <form onSubmit={save} aria-busy={pending}>
         <fieldset disabled={pending} className="grid gap-10 disabled:opacity-60">
           <div className="grid gap-6 sm:grid-cols-2">
-            <label className="grid gap-2 text-sm sm:col-span-2">
+            <label className="grid gap-2 text-sm">
               Title
               <input
                 className={inputClass}
@@ -142,7 +141,7 @@ export default function ProjectForm({
               />
             </label>
 
-            <label className="grid gap-2 text-sm sm:col-span-2">
+            <label className="grid gap-2 text-sm">
               Category
               <input
                 className={inputClass}

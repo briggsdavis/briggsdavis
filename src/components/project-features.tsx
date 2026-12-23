@@ -85,7 +85,7 @@ export default function ProjectFeatures({
           <img
             key={image.id}
             src={image.url}
-            alt={`${title}, detail ${index + 1}`}
+            alt={`Screenshot ${index + 1} of the ${title} project`}
             loading="lazy"
             decoding="async"
             className="h-auto w-full"

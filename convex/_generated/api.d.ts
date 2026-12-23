@@ -12,7 +12,10 @@ import type * as auth from "../auth.js";
 import type * as http from "../http.js";
 import type * as inquiries from "../inquiries.js";
 import type * as model_admin from "../model/admin.js";
+import type * as model_steps from "../model/steps.js";
+import type * as ongoing from "../ongoing.js";
 import type * as projects from "../projects.js";
+import type * as resources from "../resources.js";
 
 import type {
   ApiFromModules,
@@ -25,7 +28,10 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   inquiries: typeof inquiries;
   "model/admin": typeof model_admin;
+  "model/steps": typeof model_steps;
+  ongoing: typeof ongoing;
   projects: typeof projects;
+  resources: typeof resources;
 }>;
 
 /**

@@ -26,7 +26,21 @@ export default defineSchema({
     url: v.optional(v.string()),
     content: v.string(),
     gallery: v.array(v.id("_storage")),
+    // Set on every save. Missing on projects last saved before this field existed.
+    updatedAt: v.optional(v.number()),
   })
     .index("by_slug", ["slug"])
     .index("by_featured", ["featured"]),
+  ongoing: defineTable({
+    title: v.string(),
+    kind: v.union(v.literal("website"), v.literal("system")),
+    // A calendar date, YYYY-MM-DD.
+    finishDate: v.string(),
+    // Capped at maxSteps, so the ordered list can live on the document.
+    steps: v.array(v.object({ id: v.string(), title: v.string(), done: v.boolean() })),
+  }).index("by_finishDate", ["finishDate"]),
+  resources: defineTable({
+    title: v.string(),
+    content: v.string(),
+  }),
 })

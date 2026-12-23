@@ -1,20 +1,15 @@
-import { usePaginatedQuery } from "convex/react"
 import { useRef } from "react"
 import { Link, useNavigate } from "react-router"
 import { routes } from "@/app/routes"
 import CTA from "@/components/cta"
 import Footer from "@/components/footer"
 import { openProjectWithMorph } from "@/lib/project-transition"
-import { api } from "../../convex/_generated/api"
+import { projectsPageSize, usePublicProjects } from "@/lib/public-query"
 
 const Work = () => {
   const imageRefs = useRef<(HTMLImageElement | null)[]>([])
   const navigate = useNavigate()
-  const {
-    results: projects,
-    status,
-    loadMore,
-  } = usePaginatedQuery(api.projects.all, {}, { initialNumItems: 50 })
+  const { results: projects, status, loadMore } = usePublicProjects()
 
   const openProject = (
     event: React.MouseEvent<HTMLAnchorElement>,
@@ -90,7 +85,7 @@ const Work = () => {
                         imageRefs.current[index] = element
                       }}
                       src={project.coverUrl}
-                      alt={project.title}
+                      alt={`Screenshot of the ${project.title} project`}
                       loading={index === 0 ? "eager" : "lazy"}
                       fetchPriority={index === 0 ? "high" : "auto"}
                       decoding="async"
@@ -114,7 +109,7 @@ const Work = () => {
               type="button"
               className="button"
               disabled={status === "LoadingMore"}
-              onClick={() => loadMore(50)}
+              onClick={() => loadMore(projectsPageSize)}
             >
               {status === "LoadingMore" ? "Loading…" : "Load more"}
             </button>
