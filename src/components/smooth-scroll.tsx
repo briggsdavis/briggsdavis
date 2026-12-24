@@ -11,6 +11,7 @@ const SmoothScroll = () => {
     if (state !== "idle") return
     const lenis = new Lenis({ autoRaf: true, duration: 1.125, allowNestedScroll: true })
     return () => lenis.destroy()
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [key, state])
 
   return null

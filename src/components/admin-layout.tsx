@@ -19,6 +19,7 @@ export default function AdminLayout() {
 
   useEffect(() => {
     document.getElementById("admin-content")?.focus({ preventScroll: true })
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [pathname, isAuthenticated])
 
   async function logout() {

@@ -76,9 +76,7 @@ export default function ProjectForm({
     try {
       const coverId = cover[0] ? await upload(cover[0]) : project?.cover
       if (!coverId) throw new Error("Missing cover")
-      const galleryIds: Id<"_storage">[] = [...existingGallery]
-
-      for (const file of gallery) galleryIds.push(await upload(file))
+      const galleryIds = [...existingGallery, ...(await Promise.all(gallery.map(upload)))]
 
       const fields = {
         title: String(data.get("title")),

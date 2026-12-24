@@ -758,7 +758,7 @@ export default function Matrix({
       glRef.current = null
       rafIdRef.current = null
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies
   }, [])
 
   useEffect(() => {
@@ -781,7 +781,6 @@ export default function Matrix({
       if (perlin) perlin.uniforms.uResolution.value = [gl.canvas.width, gl.canvas.height]
       if (dot) dot.uniforms.uResolution.value = [gl.canvas.width, gl.canvas.height]
     }
-    if (!isPlayingRef.current) renderOnce()
   }, [effectivePlay, frequency, speed, effPaletteCount, palette, cellSize, gamma, paletteBias])
 
   useEffect(() => {
@@ -834,7 +833,6 @@ export default function Matrix({
         }
       }
     }
-    if (!isPlayingRef.current) renderOnce()
   }, [useGlyphAtlasFlag, effectiveCharacters, fontFamily, fontWeight, fontSizePx])
 
   return (

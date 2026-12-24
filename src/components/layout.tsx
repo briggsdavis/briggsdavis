@@ -23,6 +23,7 @@ const Layout = () => {
 
   useEffect(() => {
     document.getElementById("main-content")?.focus({ preventScroll: true })
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [location.key])
 
   if (playHeroIntro && location.pathname !== routes.home) {

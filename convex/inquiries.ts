@@ -1,6 +1,7 @@
 import { paginationOptsValidator, paginationResultValidator } from "convex/server"
 import { ConvexError, v } from "convex/values"
 import { mutation, query } from "./_generated/server"
+import { requireAdmin } from "./model/admin"
 import schema from "./schema"
 
 export const create = mutation({
@@ -25,9 +26,7 @@ export const list = query({
   args: { archived: v.boolean(), paginationOpts: paginationOptsValidator },
   returns: paginationResultValidator(schema.doc("inquiries")),
   handler: async (ctx, { archived, paginationOpts }) => {
-    if (!(await ctx.auth.getUserIdentity())) {
-      throw new ConvexError("Log in to view inquiries.")
-    }
+    await requireAdmin(ctx)
 
     return await ctx.db
       .query("inquiries")
@@ -44,9 +43,7 @@ export const archive = mutation({
   args: { id: v.id("inquiries"), archived: v.boolean() },
   returns: v.null(),
   handler: async (ctx, { id, archived }) => {
-    if (!(await ctx.auth.getUserIdentity())) {
-      throw new ConvexError("Log in to manage inquiries.")
-    }
+    await requireAdmin(ctx)
 
     const inquiry = await ctx.db.get("inquiries", id)
     if (!inquiry) throw new ConvexError("Inquiry not found.")

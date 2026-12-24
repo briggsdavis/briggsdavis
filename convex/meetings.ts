@@ -126,7 +126,7 @@ export const remove = mutation({
 
     const found = await ctx.db.get("meetings", id)
     if (!found) return null
-    for (const section of found.sections) await ctx.db.delete("meetingSections", section.id)
+    await Promise.all(found.sections.map((section) => ctx.db.delete("meetingSections", section.id)))
     await ctx.db.delete("meetings", id)
     return null
   },

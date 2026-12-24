@@ -1,9 +1,10 @@
-import { authTables } from "@convex-dev/auth/server"
 import { defineSchema, defineTable } from "convex/server"
 import { v } from "convex/values"
 
 export default defineSchema({
-  ...authTables,
+  users: defineTable({ email: v.string() }),
+  // Emails cleared to sign up. A row only exists while its sign-up transaction runs.
+  approvedSignUps: defineTable({ email: v.string() }),
   inquiries: defineTable({
     name: v.string(),
     email: v.string(),

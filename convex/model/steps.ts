@@ -115,13 +115,13 @@ export function changeKind(steps: Step[], from: Kind, to: Kind) {
   defaults.forEach(({ title, phase }, index) => {
     if (before.has(title) || result.some((step) => step.title === title)) return
 
-    const earlier = defaults
-      .slice(0, index)
-      .filter((step) => step.phase === phase)
-      .map((step) => step.title)
-    const previous = result.findLastIndex(
-      (step) => step.phase === phase && earlier.includes(step.title),
+    const earlier = new Set(
+      defaults
+        .slice(0, index)
+        .filter((step) => step.phase === phase)
+        .map((step) => step.title),
     )
+    const previous = result.findLastIndex((step) => step.phase === phase && earlier.has(step.title))
     const first = result.findIndex((step) => step.phase === phase)
     const position = previous >= 0 ? previous + 1 : first >= 0 ? first : result.length
     result.splice(position, 0, createStep(title, phase))

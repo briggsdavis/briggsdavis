@@ -65,7 +65,7 @@ async function saltFor(ctx: MutationCtx, now: number) {
     .query("visitSalts")
     .withIndex("by_day", (q) => q.lt("day", dayOf(now - dayLength)))
     .take(50)
-  for (const { _id } of expired) await ctx.db.delete("visitSalts", _id)
+  await Promise.all(expired.map(({ _id }) => ctx.db.delete("visitSalts", _id)))
 
   return salt
 }

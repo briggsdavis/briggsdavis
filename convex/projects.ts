@@ -3,16 +3,11 @@ import { paginationOptsValidator, paginationResultValidator } from "convex/serve
 import { ConvexError, v } from "convex/values"
 import type { Doc } from "./_generated/dataModel"
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server"
+import { requireAdmin } from "./model/admin"
 import schema from "./schema"
 
 const limit = 100
 const project = schema.doc("projects")
-
-async function requireAdmin(ctx: QueryCtx | MutationCtx) {
-  if (!(await ctx.auth.getUserIdentity())) {
-    throw new ConvexError("Log in to manage projects.")
-  }
-}
 
 export const adminList = query({
   args: { paginationOpts: paginationOptsValidator },

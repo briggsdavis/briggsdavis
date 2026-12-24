@@ -3,6 +3,7 @@ import { ConvexAuthProvider } from "@convex-dev/auth/react"
 import { StrictMode } from "react"
 import { flushSync } from "react-dom"
 import { createRoot } from "react-dom/client"
+import { api } from "../convex/_generated/api"
 import App from "./app.tsx"
 import { scrollPositionsKey } from "./app/app-routes"
 import { router } from "./app/router"
@@ -57,7 +58,7 @@ function start() {
   flushSync(() =>
     createRoot(root).render(
       <StrictMode>
-        <ConvexAuthProvider client={convex}>
+        <ConvexAuthProvider client={convex} api={api.auth}>
           <PreloadedProvider value={preloaded}>
             <App />
           </PreloadedProvider>

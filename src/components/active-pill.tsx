@@ -20,7 +20,8 @@ export function PillMotion({ children }: { children: ReactNode }) {
 
 /** Gives the buttons inside one pill to share. */
 export function PillGroup({ children }: { children: ReactNode }) {
-  return <GroupId value={useId()}>{children}</GroupId>
+  const id = useId()
+  return <GroupId value={id}>{children}</GroupId>
 }
 
 /**

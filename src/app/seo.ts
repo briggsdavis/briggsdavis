@@ -240,13 +240,13 @@ export function getSeo(pathname: string, project?: Project | null): Seo {
 
 type HeadTag = { tag: string; attributes: Record<string, string>; text?: string }
 
+const meta = (key: "name" | "property", name: string, content: string): HeadTag => ({
+  tag: "meta",
+  attributes: { [key]: name, content },
+})
+
 /** The complete per-page head. The server prints these tags and the browser swaps them. */
 export function headTags(seo: Seo): HeadTag[] {
-  const meta = (key: "name" | "property", name: string, content: string): HeadTag => ({
-    tag: "meta",
-    attributes: { [key]: name, content },
-  })
-
   return [
     { tag: "title", attributes: {}, text: seo.title },
     meta("name", "description", seo.description),

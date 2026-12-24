@@ -1,20 +1,59 @@
-import { useAuthActions } from "@convex-dev/auth/react"
+import { DEFAULT_MIN_PASSWORD_LENGTH } from "@convex-dev/auth/methods/username-password"
+import {
+  useSignInWithUsernamePassword,
+  useSignUpWithUsernamePassword,
+  type SignInWithUsernamePasswordResult,
+  type SignUpWithUsernamePasswordResult,
+} from "@convex-dev/auth/methods/username-password/react"
 import { useConvexAuth } from "convex/react"
 import { ConvexError } from "convex/values"
 import { Eye, EyeOff } from "lucide-react"
 import { useState, type FormEvent } from "react"
 import { Link, Navigate } from "react-router"
 import { routes } from "@/app/routes"
+import { api } from "../../convex/_generated/api"
 
 const inputClass =
   "w-full rounded-xl border border-border/60 bg-card/40 px-4 py-3.5 text-base outline-none transition-colors focus:border-foreground focus:bg-white"
 const buttonClass =
   "inline-flex min-h-12 items-center justify-center rounded-full bg-black px-6 text-sm font-medium text-white transition-colors hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-4 disabled:cursor-wait disabled:opacity-50"
 
+type AuthResult = SignInWithUsernamePasswordResult | SignUpWithUsernamePasswordResult
+type AuthError = Extract<AuthResult, { status: "error" }>["userError"]
+
+function errorMessage(error: AuthError) {
+  switch (error.error) {
+    case "USER_NOT_FOUND":
+    case "INVALID_CREDENTIALS":
+      return "Could not log in. Check your email and password."
+    case "RATE_LIMITED":
+      return `Too many attempts. Try again in ${Math.ceil(error.retryAfterMs / 1000)} seconds.`
+    case "USERNAME_TAKEN":
+      return "You already have an account. Log in instead."
+    case "PASSWORD_TOO_SHORT":
+      return `Your password must have at least ${error.minimumLength} characters.`
+    case "PASSWORD_TOO_LONG":
+      return `Your password must have at most ${error.maximumLength} characters.`
+    case "PASSWORD_HAS_SURROUNDING_WHITESPACE":
+      return "Your password can't start or end with a space."
+    case "PASSWORD_TOO_COMMON":
+      return "This password is too common. Choose a different one."
+    case "OTHER_ERROR":
+      return error.cause instanceof ConvexError && typeof error.cause.data === "string"
+        ? error.cause.data
+        : "Something went wrong. Try again."
+    default:
+      return "Enter a valid email address."
+  }
+}
+
 export default function AuthPage({ flow }: { flow: "signIn" | "signUp" }) {
-  const { signIn } = useAuthActions()
+  const { signIn, pending: signingIn } = useSignInWithUsernamePassword(api.auth)
+  const { signUp, pending: signingUp } = useSignUpWithUsernamePassword({
+    signUpWithUsernamePassword: api.users.signUp,
+  })
   const { isLoading, isAuthenticated } = useConvexAuth()
-  const [pending, setPending] = useState(false)
+  const pending = signingIn || signingUp
   const [error, setError] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const signup = flow === "signUp"
@@ -24,24 +63,14 @@ export default function AuthPage({ flow }: { flow: "signIn" | "signUp" }) {
     if (pending) return
 
     const data = new FormData(event.currentTarget)
-    data.set("flow", flow)
-    data.set("email", String(data.get("email")).trim().toLowerCase())
-    setError("")
-    setPending(true)
-
-    try {
-      await signIn("password", data)
-    } catch (cause) {
-      setError(
-        cause instanceof ConvexError && typeof cause.data === "string"
-          ? cause.data
-          : signup
-            ? "Something went wrong and your account was not created. Try again, or log in if you already have an account."
-            : "Could not log in. Check your email and password.",
-      )
-    } finally {
-      setPending(false)
+    const credentials = {
+      username: String(data.get("email")).trim().toLowerCase(),
+      password: String(data.get("password")),
     }
+    setError("")
+
+    const result = await (signup ? signUp(credentials) : signIn(credentials))
+    if (result.status === "error") setError(errorMessage(result.userError))
   }
 
   if (!isLoading && isAuthenticated) return <Navigate to={routes.admin} replace />
@@ -86,7 +115,7 @@ export default function AuthPage({ flow }: { flow: "signIn" | "signUp" }) {
                       name="password"
                       type={showPassword ? "text" : "password"}
                       autoComplete={signup ? "new-password" : "current-password"}
-                      minLength={signup ? 8 : undefined}
+                      minLength={signup ? DEFAULT_MIN_PASSWORD_LENGTH : undefined}
                       aria-describedby={signup ? "password-hint" : undefined}
                       required
                       className={`${inputClass} pr-14`}
@@ -103,7 +132,7 @@ export default function AuthPage({ flow }: { flow: "signIn" | "signUp" }) {
                   </div>
                   {signup ? (
                     <p id="password-hint" className="text-xs text-muted-foreground">
-                      At least 8 characters.
+                      At least {DEFAULT_MIN_PASSWORD_LENGTH} characters.
                     </p>
                   ) : null}
                 </div>

@@ -16,8 +16,8 @@ function Preview({ file }: { file: File }) {
 export default function ProjectImages({ files }: { files: File[] }) {
   return (
     <div className="flex flex-wrap gap-3">
-      {files.map((file, index) => (
-        <Preview key={`${file.name}-${index}`} file={file} />
+      {files.map((file) => (
+        <Preview key={`${file.name}-${file.size}-${file.lastModified}`} file={file} />
       ))}
     </div>
   )

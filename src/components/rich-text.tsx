@@ -1,5 +1,5 @@
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react"
-import StarterKit from "@tiptap/starter-kit"
+import { StarterKit } from "@tiptap/starter-kit"
 import {
   Bold,
   Heading2,

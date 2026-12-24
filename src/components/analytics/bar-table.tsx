@@ -6,6 +6,7 @@ import { quietButton } from "@/lib/button-class"
 export type Column<Row> = { label: string; value: (row: Row) => string }
 
 const initialRows = 7
+const asIs = (name: string) => name
 
 /** A table whose rows carry a bar, so it reads as a ranked bar chart. */
 export default function BarTable<Row extends { name: string }>({
@@ -16,7 +17,7 @@ export default function BarTable<Row extends { name: string }>({
   rows,
   size,
   columns,
-  format = (name) => name,
+  format = asIs,
   icon,
   empty = "Nothing counted yet.",
 }: {

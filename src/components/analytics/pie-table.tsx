@@ -8,6 +8,7 @@ import { quietButton } from "@/lib/button-class"
 // Ordered so that neighbours stay distinct for colour-blind readers.
 const colors = ["#5b5bf6", "#10b981", "#ff7a1a", "#0ea5e9", "#f43f8e", "#a855f7", "#e5a400"]
 const otherColor = "#aab1c0"
+const asIs = (name: string) => name
 
 const point = (share: number) => {
   const angle = share * 2 * Math.PI - Math.PI / 2
@@ -38,7 +39,7 @@ export default function PieTable<Row extends { name: string; views: number }>({
   nameLabel,
   rows,
   columns,
-  format = (name) => name,
+  format = asIs,
   icon,
 }: {
   Icon: LucideIcon

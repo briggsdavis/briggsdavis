@@ -4,6 +4,11 @@ import { createPortal } from "react-dom"
 const holdTime = 350
 const edge = 70
 
+const ignore = (event: Event) => {
+  event.preventDefault()
+  event.stopPropagation()
+}
+
 type Drag = { id: string; title: string; place?: string; x: number; y: number }
 
 /**
@@ -102,10 +107,6 @@ export function useDragSort({
         end()
         if (!dropped) return
         // Letting go is not a click on whatever is underneath.
-        const ignore = (click: MouseEvent) => {
-          click.preventDefault()
-          click.stopPropagation()
-        }
         window.addEventListener("click", ignore, { capture: true })
         setTimeout(() => window.removeEventListener("click", ignore, { capture: true }), 100)
         if (place !== undefined) onDrop(id, place)

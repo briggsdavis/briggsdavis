@@ -75,7 +75,7 @@ function SectionForm({
   useEffect(() => {
     if (!section) form.current?.scrollIntoView({ block: "nearest", behavior: "smooth" })
     // Only when it opens.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies
   }, [])
 
   async function save() {
