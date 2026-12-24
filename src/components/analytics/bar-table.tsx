@@ -64,7 +64,7 @@ export default function BarTable<Row extends { name: string }>({
                   </span>
                   <span
                     aria-hidden="true"
-                    className="mt-1.5 block h-2 origin-left animate-chart-grow rounded-r bg-[#e5763f] transition-colors duration-200 group-hover:bg-[#c25a26]"
+                    className="mt-1.5 block h-2 origin-left animate-chart-grow rounded-r bg-brand transition-colors duration-200 group-hover:bg-[#4338ca]"
                     style={{
                       width: `${(size(row) / max) * 100}%`,
                       animationDelay: `${Math.min(index, initialRows) * 60}ms`,

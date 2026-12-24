@@ -261,7 +261,7 @@ export default function ProjectForm({
               type="checkbox"
               name="featured"
               defaultChecked={project?.featured}
-              className="size-4 accent-black"
+              className="size-4 accent-brand"
             />
             Featured
           </label>

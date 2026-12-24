@@ -20,7 +20,7 @@ export default function StepProgress({ steps, label }: { steps: Step[]; label: s
       >
         <div
           className="h-full min-w-2 rounded-full transition-[width,background-color] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-          style={{ width: `${percent}%`, backgroundColor: `hsl(${hue} 72% 42%)` }}
+          style={{ width: `${percent}%`, backgroundColor: `hsl(${hue} 84% 45%)` }}
         />
       </div>
       <span className="shrink-0 text-muted-foreground">

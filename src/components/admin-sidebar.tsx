@@ -23,7 +23,7 @@ import { completion, statusLabels } from "@/lib/ongoing"
 import { api } from "../../convex/_generated/api"
 
 const itemClass = (active = false) =>
-  `admin-nav-item flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-sm font-medium transition duration-200 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 ${active ? "bg-black text-white" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`
+  `admin-nav-item flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-sm font-medium transition duration-200 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 ${active ? "bg-brand text-white" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`
 
 const chevronClass = (open: boolean) =>
   `size-4 shrink-0 transition-transform duration-300 motion-reduce:transition-none ${open ? "rotate-180" : ""}`
@@ -163,7 +163,7 @@ export default function AdminSidebar({
                   >
                     <NavIcon
                       Icon={Folder}
-                      className={project.status === "active" ? "text-green-700" : ""}
+                      className={project.status === "active" ? "text-emerald-500" : ""}
                     />
                     <span className="relative min-w-0 flex-1 truncate">
                       {project.title}

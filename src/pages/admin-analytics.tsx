@@ -1,3 +1,4 @@
+import { Eye, Inbox, MousePointerClick, Users } from "lucide-react"
 import { useState } from "react"
 import AnimatedNumber from "@/components/analytics/animated-number"
 import BarTable, { type Column } from "@/components/analytics/bar-table"
@@ -106,15 +107,17 @@ function Dashboard({ data, firstDay }: { data: Analytics; firstDay: string | nul
       <dl className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         {(
           [
-            ["Page views", "views"],
-            ["Visitors", "visitors"],
-            ["Visits", "visits"],
-            ["Inquiries", "inquiries"],
+            ["Page views", "views", Eye, "bg-indigo-100 text-indigo-600"],
+            ["Visitors", "visitors", Users, "bg-orange-100 text-orange-600"],
+            ["Visits", "visits", MousePointerClick, "bg-sky-100 text-sky-600"],
+            ["Inquiries", "inquiries", Inbox, "bg-emerald-100 text-emerald-600"],
           ] as const
-        ).map(([label, key]) => (
+        ).map(([label, key, Icon, tint]) => (
           <Stat
             key={key}
             label={label}
+            Icon={Icon}
+            tint={tint}
             value={totals[key]}
             previous={before(previous[key])}
             format={formatCount}
@@ -274,7 +277,7 @@ export default function AdminAnalytics() {
           <p className="flex items-center gap-2 text-sm">
             <span
               aria-hidden="true"
-              className={`size-2 rounded-full ${overview.active ? "animate-pulse bg-green-600" : "bg-muted"}`}
+              className={`size-2 rounded-full ${overview.active ? "animate-pulse bg-emerald-500" : "bg-muted"}`}
             />
             {overview.active === 1 ? "1 visitor" : `${formatCount(overview.active)} visitors`} in
             the last 5 minutes

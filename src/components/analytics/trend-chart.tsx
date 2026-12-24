@@ -6,8 +6,8 @@ import { quietButton } from "@/lib/button-class"
 const height = 280
 const margin = { top: 12, right: 12, bottom: 28, left: 44 }
 const series = [
-  { key: "views", label: "Page views", color: "#e5763f" },
-  { key: "visitors", label: "Visitors", color: "#257de0" },
+  { key: "views", label: "Page views", color: "#5b5bf6" },
+  { key: "visitors", label: "Visitors", color: "#ff7a1a" },
 ] as const
 
 // The smallest of 1, 2, 5, 10, 20… that covers the data in at most four steps.

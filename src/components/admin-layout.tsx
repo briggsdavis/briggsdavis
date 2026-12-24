@@ -4,6 +4,7 @@ import { Menu, X } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Navigate, Outlet, useLocation } from "react-router"
 import { routes } from "@/app/routes"
+import AdminBackdrop from "@/components/admin-backdrop"
 import AdminSidebar, { StudioLogo } from "@/components/admin-sidebar"
 import { iconButton } from "@/lib/button-class"
 
@@ -43,16 +44,17 @@ export default function AdminLayout() {
   if (!isAuthenticated) return <Navigate to={routes.login} replace />
 
   return (
-    <div className="admin min-h-svh bg-background" data-no-page-transition>
+    <div className="admin isolate min-h-svh" data-no-page-transition>
       <meta name="robots" content="noindex, nofollow" />
+      <AdminBackdrop />
       <a
         href="#admin-content"
-        className="fixed top-4 left-4 z-50 -translate-y-24 rounded-full bg-black px-5 py-3 text-sm text-white focus:translate-y-0"
+        className="fixed top-4 left-4 z-50 -translate-y-24 rounded-full bg-brand px-5 py-3 text-sm text-white focus:translate-y-0"
       >
         Skip to content
       </a>
 
-      <div className="flex flex-col gap-4 p-3 md:flex-row md:items-start md:p-4">
+      <div className="flex flex-col gap-4 p-3 md:flex-row md:items-start md:px-8 md:py-4 lg:px-12">
         <header className="admin-card sticky top-3 z-40 flex items-center justify-between p-3 pl-4 md:hidden">
           <StudioLogo />
           <button

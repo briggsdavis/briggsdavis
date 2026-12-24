@@ -53,6 +53,8 @@
   --color-muted-foreground: hsl(var(--muted-foreground));
 
   --color-card: hsl(var(--card));
+  /* The admin's accent. */
+  --color-brand: #5b5bf6;
   --font-sans: "DM Sans Variable", sans-serif;
   --font-display: var(--font-sans);
   --font-eyebrow: var(--font-sans);
@@ -214,15 +216,15 @@
   background-size: 100% 1px;
 }
 
-/* The admin's warm canvas, with everything on it in cards. */
+/* The admin sits on light grey, with everything on it in white cards. */
 .admin {
-  --background: 48 23% 93%;
-  --surface: 60 100% 99%;
-  --card: 48 30% 95%;
-  --secondary: 46 22% 90%;
-  --muted: 46 20% 86%;
-  --muted-foreground: 45 5% 38%;
-  --border: 43 24% 72%;
+  --background: 220 19% 96%;
+  --surface: 0 0% 100%;
+  --card: 225 25% 97%;
+  --secondary: 225 25% 94%;
+  --muted: 222 16% 87%;
+  --muted-foreground: 222 10% 40%;
+  --border: 222 18% 80%;
 }
 
 @layer components {
@@ -275,7 +277,7 @@
   width: 1rem;
   height: 1rem;
   flex-shrink: 0;
-  accent-color: black;
+  accent-color: var(--color-brand);
   cursor: pointer;
   transition: scale 200ms ease-out;
 }

@@ -4,8 +4,8 @@ import { formatCount, formatPercent } from "@/lib/analytics"
 import { quietButton } from "@/lib/button-class"
 
 // Ordered so that neighbours stay distinct for colour-blind readers.
-const colors = ["#e5763f", "#257de0", "#f2a600", "#008a17", "#ee7fac", "#6a4ce2", "#00b894"]
-const otherColor = "#b5b0a3"
+const colors = ["#5b5bf6", "#10b981", "#ff7a1a", "#0ea5e9", "#f43f8e", "#a855f7", "#e5a400"]
+const otherColor = "#aab1c0"
 
 const point = (share: number) => {
   const angle = share * 2 * Math.PI - Math.PI / 2
@@ -27,7 +27,7 @@ function Name({ color, children }: { color: string; children: string }) {
   )
 }
 
-/** Shares of page views as a pie, with a table that names every slice. */
+/** Shares of page views as a donut, with a table that names every slice. */
 export default function PieTable<Row extends { name: string; views: number }>({
   title,
   description,
@@ -82,16 +82,17 @@ export default function PieTable<Row extends { name: string; views: number }>({
               onPointerLeave={() => setActive(undefined)}
             >
               <mask id={mask}>
-                {/* A ring as thick as the pie, drawn clockwise from the top. */}
+                {/* The ring that shows, drawn clockwise from the top. */}
                 <circle
                   cx={100}
                   cy={100}
-                  r={50}
+                  r={79}
                   fill="none"
                   stroke="white"
-                  strokeWidth={100}
+                  strokeWidth={42}
                   pathLength={1}
-                  strokeDasharray={1}
+                  // Slightly over a full turn, so the ends meet without a seam.
+                  strokeDasharray="1.01 1"
                   transform="rotate(-90 100 100)"
                   className="animate-chart-draw"
                 />
@@ -121,11 +122,11 @@ export default function PieTable<Row extends { name: string; views: number }>({
                       )}
                       {share >= 0.1 ? (
                         <text
-                          x={100 + (share === 1 ? 0 : 64 * Math.cos(middle))}
-                          y={100 + (share === 1 ? 0 : 64 * Math.sin(middle))}
+                          x={100 + 78 * Math.cos(middle)}
+                          y={100 + 78 * Math.sin(middle)}
                           dy="0.35em"
                           textAnchor="middle"
-                          className="pointer-events-none fill-black text-[13px] font-semibold"
+                          className={`pointer-events-none text-[13px] font-semibold ${index === 0 ? "fill-white" : "fill-black"}`}
                         >
                           {formatPercent(share)}
                         </text>
@@ -134,6 +135,24 @@ export default function PieTable<Row extends { name: string; views: number }>({
                   )
                 })}
               </g>
+              {/* Covers the slices in the hole, so hovering there highlights nothing. */}
+              <circle cx={100} cy={100} r={58} fill="hsl(var(--surface))" />
+              <text
+                x={100}
+                y={104}
+                textAnchor="middle"
+                className="pointer-events-none fill-foreground text-[26px] font-semibold tracking-tight"
+              >
+                {formatCount(active === undefined ? total : slices[active].views)}
+              </text>
+              <text
+                x={100}
+                y={122}
+                textAnchor="middle"
+                className="pointer-events-none fill-muted-foreground text-[12px]"
+              >
+                views
+              </text>
             </svg>
 
             <div className="w-full min-w-0 flex-1">

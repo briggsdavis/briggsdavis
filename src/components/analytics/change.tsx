@@ -18,7 +18,7 @@ export default function Change({
 
   return (
     <span
-      className={`inline-flex items-center gap-1 font-medium ${good ? "text-green-800" : "text-red-800"}`}
+      className={`inline-flex items-center gap-1 font-medium ${good ? "text-emerald-700" : "text-red-600"}`}
     >
       <Arrow aria-hidden="true" className="size-3.5" />
       <span className="sr-only">{change > 0 ? "Up" : "Down"}</span>

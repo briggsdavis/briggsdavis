@@ -23,7 +23,7 @@ export default function KindPicker({
           return (
             <label
               key={option.value}
-              className="flex min-h-11 cursor-pointer items-center rounded-full border border-border/60 px-5 text-sm font-medium transition duration-200 ease-out hover:border-foreground active:scale-95 has-checked:border-black has-checked:bg-black has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+              className="flex min-h-11 cursor-pointer items-center rounded-full border border-border/60 px-5 text-sm font-medium transition duration-200 ease-out hover:border-foreground active:scale-95 has-checked:border-brand has-checked:bg-brand has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
             >
               <input
                 type="checkbox"

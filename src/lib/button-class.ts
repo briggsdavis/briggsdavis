@@ -3,7 +3,7 @@ const press =
 
 const pill = `${press} inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full text-sm`
 
-export const primaryButton = `${pill} bg-black px-6 font-medium text-white hover:-translate-y-0.5 hover:bg-black/80 hover:shadow-lg active:translate-y-0 active:shadow-none`
+export const primaryButton = `${pill} bg-brand px-6 font-medium text-white hover:-translate-y-0.5 hover:bg-brand/90 hover:shadow-lg hover:shadow-brand/30 active:translate-y-0 active:shadow-none`
 export const secondaryButton = `${pill} border border-border/60 px-6 hover:border-foreground hover:bg-card`
 export const quietButton = `${pill} px-4 hover:bg-secondary`
 export const dangerButton = `${pill} px-4 text-red-800 hover:bg-red-50`

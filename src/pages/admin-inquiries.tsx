@@ -29,7 +29,7 @@ export default function AdminInquiries() {
             type="button"
             aria-pressed={archived === value}
             onClick={() => setArchived(value)}
-            className={`min-h-11 cursor-pointer rounded-full px-5 text-sm font-medium transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95 ${archived === value ? "bg-black text-white" : "text-muted-foreground hover:bg-card hover:text-foreground"}`}
+            className={`min-h-11 cursor-pointer rounded-full px-5 text-sm font-medium transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95 ${archived === value ? "bg-brand text-white" : "text-muted-foreground hover:bg-card hover:text-foreground"}`}
           >
             {value ? "Archived" : "Inbox"}
           </button>

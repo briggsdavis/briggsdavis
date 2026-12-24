@@ -2,7 +2,7 @@ import { useState } from "react"
 import { busyHours, formatCount, type Day } from "@/lib/analytics"
 
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-const ramp = ["#f9dccb", "#f4bd9f", "#ee9c71", "#e5763f", "#c25a26", "#95421a", "#662c10"]
+const ramp = ["#e0e3ff", "#c3c8ff", "#a0a5fd", "#7c7ffa", "#5b5bf6", "#4338ca", "#2e2a7f"]
 const hourLabel = (hour: number) => `${hour % 12 || 12} ${hour < 12 ? "AM" : "PM"}`
 const views = (value: number) => `${formatCount(value)} page ${value === 1 ? "view" : "views"}`
 

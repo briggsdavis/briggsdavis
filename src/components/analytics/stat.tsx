@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react"
 import AnimatedNumber from "@/components/analytics/animated-number"
 import Change from "@/components/analytics/change"
 
@@ -7,6 +8,8 @@ export default function Stat({
   previous,
   format,
   note,
+  Icon,
+  tint,
 }: {
   label: string
   value: number
@@ -14,10 +17,18 @@ export default function Stat({
   previous?: number
   format: (value: number) => string
   note?: string
+  Icon: LucideIcon
+  /** Classes for the icon's tile. */
+  tint: string
 }) {
   return (
     <div className="admin-card">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dt className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
+        {label}
+        <span className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${tint}`}>
+          <Icon aria-hidden="true" className="size-4.5" />
+        </span>
+      </dt>
       <dd className="mt-1.5 text-3xl font-semibold tracking-tight">
         <AnimatedNumber value={value} format={format} />
       </dd>
