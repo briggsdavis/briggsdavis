@@ -48,7 +48,7 @@ export function RichText({
 }: {
   content: string
   /** Called with the clicked place in the text. Clicking a link or selecting text does not count. */
-  onEdit: (caret: number) => void
+  onEdit?: (caret: number) => void
 }) {
   // The dependency rebuilds the text after an edit.
   const editor = useEditor(
@@ -60,6 +60,8 @@ export function RichText({
     },
     [content],
   )
+  if (!onEdit) return <EditorContent editor={editor} />
+
   return (
     // The section's title is a button that does the same for keyboards.
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events

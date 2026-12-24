@@ -136,7 +136,7 @@ function ProjectView({ project }: { project: OngoingProject }) {
       </div>
 
       {error ? (
-        <p role="alert" className="mb-4 text-sm text-red-800">
+        <p role="alert" className="admin-card mb-6 text-sm text-red-800">
           {error}
         </p>
       ) : null}
@@ -157,11 +157,14 @@ export default function AdminOngoingProject() {
   const projects = useQuery(api.ongoing.list)
   const project = projects?.find((item) => item._id === id)
 
-  if (!projects) return <output className="text-sm text-muted-foreground">Loading project…</output>
+  if (!projects)
+    return (
+      <output className="admin-card block text-sm text-muted-foreground">Loading project…</output>
+    )
   if (!project)
     return (
-      <div>
-        <h1 className="text-4xl font-semibold tracking-tight">Project not found.</h1>
+      <div className="admin-card">
+        <h1 className="text-3xl font-semibold tracking-tight">Project not found.</h1>
         <Link to={routes.adminOngoing} className={`${secondaryButton} mt-6`}>
           Back to ongoing
         </Link>

@@ -103,6 +103,7 @@ function SectionForm({
   return (
     <form
       ref={form}
+      data-no-drag
       onSubmit={(event) => {
         event.preventDefault()
         void save()
@@ -219,116 +220,125 @@ function MeetingPage({ meeting }: { meeting: Meeting }) {
     <section>
       <title>{`${title} | Briggs Davis`}</title>
 
-      <Link to={routes.adminMeetings} className={`${quietButton} -ml-4`}>
+      <Link to={routes.adminMeetings} className={secondaryButton}>
         Meeting notes
       </Link>
 
-      {editingDetails ? (
-        <div className="admin-card mt-2 mb-6 py-0">
-          <MeetingForm
-            active
-            meeting={meeting}
-            onSave={async (details, entered) => {
-              await update({ id, ...details })
-              if (entered) edit(sections[0]?.id ?? newSection())
-            }}
-            close={() => setEditingDetails(false)}
-          />
-        </div>
-      ) : (
-        <div className="admin-card mt-2 mb-6 flex animate-admin-enter flex-wrap items-center justify-between gap-6">
-          <div className="min-w-0">
-            <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">{title}</h1>
-            <p className="mt-3 text-muted-foreground">{formatMeetingDate(date)}</p>
-          </div>
-          <div className="flex items-start">
-            <button type="button" onClick={() => setEditingDetails(true)} className={quietButton}>
-              Edit
-            </button>
-            <DeleteButton
-              title={title}
-              onDelete={async () => {
-                await remove({ id })
-                navigate(routes.adminMeetings, { replace: true })
+      <div className="admin-card mt-4 py-0">
+        <div className="border-b border-foreground/30">
+          {editingDetails ? (
+            <MeetingForm
+              active
+              meeting={meeting}
+              onSave={async (details, entered) => {
+                await update({ id, ...details })
+                if (entered) edit(sections[0]?.id ?? newSection())
               }}
+              close={() => setEditingDetails(false)}
             />
-          </div>
+          ) : (
+            <div className="flex animate-admin-enter flex-wrap items-center justify-between gap-6 py-6">
+              <div className="min-w-0">
+                <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">{title}</h1>
+                <p className="mt-2 text-muted-foreground">{formatMeetingDate(date)}</p>
+              </div>
+              <div className="flex items-center">
+                <button
+                  type="button"
+                  onClick={() => setEditingDetails(true)}
+                  className={quietButton}
+                >
+                  Edit
+                </button>
+                <DeleteButton
+                  title={title}
+                  onDelete={async () => {
+                    await remove({ id })
+                    navigate(routes.adminMeetings, { replace: true })
+                  }}
+                />
+              </div>
+            </div>
+          )}
         </div>
-      )}
 
-      {error ? (
-        <p role="alert" className="mb-4 text-sm text-red-800">
-          {error}
-        </p>
-      ) : null}
-
-      <div className="admin-card divide-y divide-border/40 py-0">
-        {sections.length ? (
-          <SortableList
-            joined
-            items={sections}
-            getId={(section) => section.id}
-            getTitle={(section) => section.title}
-            onMove={moveTo}
-          >
-            {(section) => {
-              const form = open.find((item) => item.id === section.id)
-              if (form)
-                return (
-                  <SectionForm
-                    id={section.id}
-                    section={section}
-                    caret={form.caret}
-                    onSave={(fields) => updateSection({ id: section.id, ...fields })}
-                    onNext={() => openNext(section.id)}
-                    setUnsaved={setUnsaved}
-                    close={() => close(section.id)}
-                  />
-                )
-
-              return (
-                <div>
-                  <div className="flex items-start justify-between gap-4">
-                    <h2 className="min-w-0 flex-1 text-xl font-medium tracking-tight wrap-anywhere">
-                      <button
-                        type="button"
-                        onClick={() => edit(section.id)}
-                        className="w-full cursor-text rounded-sm py-2 text-left focus-visible:outline-2"
-                      >
-                        <span className="sr-only">Edit </span>
-                        {section.title}
-                      </button>
-                    </h2>
-                    <DeleteButton
-                      title={section.title}
-                      onDelete={() => removeSection({ id: section.id })}
-                    />
-                  </div>
-                  <RichText content={section.content} onEdit={(caret) => edit(section.id, caret)} />
-                </div>
-              )
-            }}
-          </SortableList>
+        {error ? (
+          <p role="alert" className="pt-5 text-sm text-red-800">
+            {error}
+          </p>
         ) : null}
 
-        {added.map((form) => (
-          <div key={form.id} className="py-5">
-            <SectionForm
-              id={form.id}
-              onSave={(fields) => addSection({ meeting: id, ...fields })}
-              onNext={() => openNext(form.id)}
-              setUnsaved={setUnsaved}
-              close={() => close(form.id)}
-            />
-          </div>
-        ))}
-        {added.length ? null : (
-          <div className="py-5">
-            <button type="button" onClick={() => edit(newSection())} className={secondaryButton}>
-              Add section
-            </button>
-          </div>
-        )}
+        <div className="divide-y divide-border/40">
+          {sections.length ? (
+            <SortableList
+              joined
+              items={sections}
+              getId={(section) => section.id}
+              getTitle={(section) => section.title}
+              onMove={moveTo}
+            >
+              {(section) => {
+                const form = open.find((item) => item.id === section.id)
+                if (form)
+                  return (
+                    <SectionForm
+                      id={section.id}
+                      section={section}
+                      caret={form.caret}
+                      onSave={(fields) => updateSection({ id: section.id, ...fields })}
+                      onNext={() => openNext(section.id)}
+                      setUnsaved={setUnsaved}
+                      close={() => close(section.id)}
+                    />
+                  )
+
+                return (
+                  <div>
+                    <div className="flex items-start justify-between gap-4">
+                      <h2 className="min-w-0 flex-1 text-xl font-medium tracking-tight wrap-anywhere">
+                        <button
+                          type="button"
+                          onClick={() => edit(section.id)}
+                          className="w-full cursor-text rounded-sm py-2 text-left focus-visible:outline-2"
+                        >
+                          <span className="sr-only">Edit </span>
+                          {section.title}
+                        </button>
+                      </h2>
+                      <DeleteButton
+                        title={section.title}
+                        onDelete={() => removeSection({ id: section.id })}
+                      />
+                    </div>
+                    <RichText
+                      content={section.content}
+                      onEdit={(caret) => edit(section.id, caret)}
+                    />
+                  </div>
+                )
+              }}
+            </SortableList>
+          ) : null}
+
+          {added.map((form) => (
+            <div key={form.id} className="py-5">
+              <SectionForm
+                id={form.id}
+                onSave={(fields) => addSection({ meeting: id, ...fields })}
+                onNext={() => openNext(form.id)}
+                setUnsaved={setUnsaved}
+                close={() => close(form.id)}
+              />
+            </div>
+          ))}
+          {added.length ? null : (
+            <div className="py-5">
+              <button type="button" onClick={() => edit(newSection())} className={secondaryButton}>
+                Add section
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   )
@@ -339,11 +349,13 @@ export default function AdminMeeting() {
   const meeting = useQuery(api.meetings.get, { id })
 
   if (meeting === undefined)
-    return <output className="text-sm text-muted-foreground">Loading meeting…</output>
+    return (
+      <output className="admin-card block text-sm text-muted-foreground">Loading meeting…</output>
+    )
   if (!meeting)
     return (
-      <div>
-        <h1 className="text-4xl font-semibold tracking-tight">Meeting not found.</h1>
+      <div className="admin-card">
+        <h1 className="text-3xl font-semibold tracking-tight">Meeting not found.</h1>
         <Link to={routes.adminMeetings} className="mt-6 inline-block text-sm">
           Back to meeting notes
         </Link>

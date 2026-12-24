@@ -360,6 +360,12 @@ export default function AdminAnalytics() {
           className={`transition-opacity duration-300 ${loading ? "opacity-50" : ""}`}
         >
           {/* A new key per period replays the entrance animations. */}
+          {overview.firstDay && shown.days[0].day < overview.firstDay ? (
+            <p className="admin-card mb-6 text-sm">
+              Counting began on {formatDay(overview.firstDay)}. Visits before that were never
+              recorded, so this period only shows what came after.
+            </p>
+          ) : null}
           <div key={shown.range} className="animate-admin-enter">
             <Dashboard data={shown} firstDay={overview.firstDay} />
           </div>

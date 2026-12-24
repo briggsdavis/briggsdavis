@@ -15,26 +15,26 @@ export default function AdminInquiries() {
   return (
     <section aria-labelledby="admin-heading">
       <title>Inquiries • Briggs Davis</title>
-      <div className="mb-6 px-1">
+      <div className="admin-card mb-6 flex min-h-21 flex-wrap items-center justify-between gap-4">
         <h1 id="admin-heading" className="text-3xl font-semibold tracking-tight">
           Inquiries
         </h1>
-      </div>
 
-      <fieldset className="mb-6 flex gap-2">
-        <legend className="sr-only">Inquiry status</legend>
-        {[false, true].map((value) => (
-          <button
-            key={String(value)}
-            type="button"
-            aria-pressed={archived === value}
-            onClick={() => setArchived(value)}
-            className={`min-h-11 cursor-pointer rounded-full px-5 text-sm font-medium transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95 ${archived === value ? "bg-brand text-white" : "text-muted-foreground hover:bg-card hover:text-foreground"}`}
-          >
-            {value ? "Archived" : "Inbox"}
-          </button>
-        ))}
-      </fieldset>
+        <fieldset className="flex gap-2">
+          <legend className="sr-only">Inquiry status</legend>
+          {[false, true].map((value) => (
+            <button
+              key={String(value)}
+              type="button"
+              aria-pressed={archived === value}
+              onClick={() => setArchived(value)}
+              className={`min-h-11 cursor-pointer rounded-full px-5 text-sm font-medium transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95 ${archived === value ? "bg-brand text-white" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}
+            >
+              {value ? "Archived" : "Inbox"}
+            </button>
+          ))}
+        </fieldset>
+      </div>
 
       {status === "LoadingFirstPage" ? (
         <output className="admin-card block text-sm text-muted-foreground">

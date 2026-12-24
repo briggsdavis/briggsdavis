@@ -54,7 +54,7 @@ export default function AdminOngoingNew() {
   return (
     <section>
       <title>New ongoing project | Briggs Davis</title>
-      <h1 className="mb-6 px-1 text-3xl font-semibold tracking-tight">New ongoing project</h1>
+      <h1 className="admin-card mb-6 text-3xl font-semibold tracking-tight">New ongoing project</h1>
 
       <form onSubmit={save} aria-busy={pending}>
         <fieldset
@@ -113,7 +113,7 @@ export default function AdminOngoingNew() {
         </fieldset>
 
         {error ? (
-          <p role="alert" className="mt-6 text-sm text-red-800">
+          <p role="alert" className="admin-card mt-6 text-sm text-red-800">
             {error}
           </p>
         ) : null}

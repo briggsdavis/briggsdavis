@@ -113,7 +113,8 @@ export const isBot = (userAgent: string) =>
   (/iPhone|iPod/.test(userAgent) && /Chrom(e|ium)\//.test(userAgent)) ||
   // The phone that Google's speed test poses as.
   userAgent.includes("moto g power (2022)) AppleWebKit") ||
-  /bot\b|bot[/;]|crawl|spider|slurp|headless|lighthouse|pagespeed|gtmetrix|pingdom|uptime|monitor|preview|facebookexternalhit|embedly|curl|wget|python|java\/|go-http|axios|node-fetch|undici|okhttp|phantom|selenium|puppeteer|playwright|scrap|archiver|validator/i.test(
+  // Cubot is a phone brand.
+  /(?<!cu)bot\b|(?<!cu)bot[/;]|crawl|spider|slurp|headless|lighthouse|pagespeed|gtmetrix|pingdom|uptime|monitor|preview|facebookexternalhit|embedly|curl|wget|python|java\/|go-http|axios|node-fetch|undici|okhttp|phantom|selenium|puppeteer|playwright|scrap|archiver|validator/i.test(
     userAgent,
   )
 

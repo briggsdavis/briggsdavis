@@ -1,5 +1,6 @@
+import { Trash2 } from "lucide-react"
 import { useState } from "react"
-import { dangerButton } from "@/lib/button-class"
+import { trashButton } from "@/lib/button-class"
 import { errorMessage } from "@/lib/error-message"
 
 export default function DeleteButton({
@@ -27,15 +28,16 @@ export default function DeleteButton({
   }
 
   return (
-    <div className="text-right">
+    <div className="flex shrink-0 flex-col items-end">
       <button
         type="button"
         onClick={remove}
         disabled={pending}
         aria-label={`Delete ${title}`}
-        className={dangerButton}
+        title="Delete"
+        className={trashButton}
       >
-        {pending ? "Deleting…" : "Delete"}
+        <Trash2 aria-hidden="true" className="size-4" />
       </button>
 
       {error ? (

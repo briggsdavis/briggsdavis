@@ -10,11 +10,13 @@ export default function AdminProjectEditor() {
 
   if (!slug) return <ProjectForm key="new" />
   if (project === undefined)
-    return <output className="text-sm text-muted-foreground">Loading project…</output>
+    return (
+      <output className="admin-card block text-sm text-muted-foreground">Loading project…</output>
+    )
   if (!project)
     return (
-      <div>
-        <h1 className="text-4xl font-semibold tracking-tight">Project not found.</h1>
+      <div className="admin-card">
+        <h1 className="text-3xl font-semibold tracking-tight">Project not found.</h1>
         <Link to={routes.adminProjects} className="mt-6 inline-block text-sm">
           Back to projects
         </Link>

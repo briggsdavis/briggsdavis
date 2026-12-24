@@ -1,13 +1,14 @@
 import { useMutation, useQuery } from "convex/react"
-import { Search } from "lucide-react"
-import { useState } from "react"
+import { ChevronDown, Search } from "lucide-react"
+import { useId, useState } from "react"
 import { Link, useNavigate } from "react-router"
 import { routes } from "@/app/routes"
 import Collapse from "@/components/collapse"
 import DeleteButton from "@/components/delete-button"
 import MeetingForm from "@/components/meeting-form"
+import { emptyText, RichText } from "@/components/rich-text"
 import SortableList from "@/components/sortable-list"
-import { primaryButton, quietButton } from "@/lib/button-class"
+import { iconButton, primaryButton, quietButton } from "@/lib/button-class"
 import { errorMessage } from "@/lib/error-message"
 import { inputClass } from "@/lib/input-class"
 import { formatMeetingDate, reorder } from "@/lib/meetings"
@@ -20,21 +21,48 @@ const plain = (value: string) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase()
 
+const chevron = (open: boolean) =>
+  `size-4 shrink-0 text-muted-foreground transition-transform duration-300 motion-reduce:transition-none ${open ? "" : "-rotate-90"}`
+
+function MeetingSection({ title, content }: { title: string; content: string | undefined }) {
+  const [open, setOpen] = useState(false)
+  const contentId = useId()
+
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-controls={contentId}
+        className="relative z-10 flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left transition duration-200 hover:bg-secondary focus-visible:outline-2"
+      >
+        <span className="min-w-0 flex-1 wrap-anywhere">{title}</span>
+        <ChevronDown aria-hidden="true" className={chevron(open)} />
+      </button>
+      <Collapse id={contentId} open={open}>
+        <div className="max-w-prose px-3 pt-1 pb-4 text-sm">
+          {content === undefined ? (
+            <p className="text-muted-foreground">Loading…</p>
+          ) : content === emptyText ? (
+            <p className="text-muted-foreground">No text.</p>
+          ) : (
+            <RichText content={content} />
+          )}
+        </div>
+      </Collapse>
+    </li>
+  )
+}
+
 function Meeting({ meeting, words }: { meeting: Doc<"meetings">; words: string[] }) {
   const remove = useMutation(api.meetings.remove)
-  const update = useMutation(api.meetings.update)
-  const [editing, setEditing] = useState(false)
+  const [open, setOpen] = useState(false)
+  // The text loads the first time the meeting is opened.
+  const [opened, setOpened] = useState(false)
   const { _id: id, title, date, sections } = meeting
-
-  if (editing)
-    return (
-      <MeetingForm
-        active
-        meeting={meeting}
-        onSave={(details) => update({ id, ...details })}
-        close={() => setEditing(false)}
-      />
-    )
+  const full = useQuery(api.meetings.get, opened ? { id } : "skip")
+  const contentId = useId()
 
   // While searching, name the sections that matched.
   const matches = words.length
@@ -43,30 +71,57 @@ function Meeting({ meeting, words }: { meeting: Doc<"meetings">; words: string[]
   const count = `${sections.length} ${sections.length === 1 ? "section" : "sections"}`
 
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-      <div className="min-w-0 flex-1 basis-56">
-        <h2 className="text-xl font-medium tracking-tight wrap-anywhere sm:text-2xl">
-          <Link to={routes.adminMeeting(id)} className="admin-link">
-            {title}
-          </Link>
-        </h2>
-        <p className="mt-1 text-sm wrap-anywhere text-muted-foreground">
-          {formatMeetingDate(date)}, {count}
-          {matches.length ? `. Found in ${matches.map((item) => item.title).join(", ")}` : ""}
-        </p>
-      </div>
-      <div className="flex items-start">
+    <>
+      <div className="flex items-center gap-2 sm:gap-3">
         <button
           type="button"
-          onClick={() => setEditing(true)}
-          aria-label={`Edit ${title}`}
-          className={quietButton}
+          onClick={() => {
+            setOpen(!open)
+            setOpened(true)
+          }}
+          aria-expanded={open}
+          aria-controls={contentId}
+          aria-label={`Sections of ${title}`}
+          className={`${iconButton} relative z-10 -ml-2`}
         >
-          Edit
+          <ChevronDown aria-hidden="true" className={chevron(open)} />
         </button>
-        <DeleteButton title={title} onDelete={() => remove({ id })} />
+        <div className="min-w-0 flex-1">
+          <h2 className="text-xl font-medium tracking-tight wrap-anywhere sm:text-2xl">
+            {/* The link covers the whole card. The buttons sit above it. */}
+            <Link
+              to={routes.adminMeeting(id)}
+              className="after:absolute after:inset-0 after:rounded-[inherit] focus-visible:outline-none focus-visible:after:outline-2"
+            >
+              {title}
+            </Link>
+          </h2>
+          <p className="mt-1 text-sm wrap-anywhere text-muted-foreground">
+            {formatMeetingDate(date)}, {count}
+            {matches.length ? `. Found in ${matches.map((item) => item.title).join(", ")}` : ""}
+          </p>
+        </div>
+        <div className="relative z-10">
+          <DeleteButton title={title} onDelete={() => remove({ id })} />
+        </div>
       </div>
-    </div>
+
+      <Collapse id={contentId} open={open}>
+        {sections.length ? (
+          <ul className="mt-4 divide-y divide-border/40 border-t border-border/40 pt-1 sm:ml-10">
+            {sections.map((section) => (
+              <MeetingSection
+                key={section.id}
+                title={section.title}
+                content={full?.sections.find((item) => item.id === section.id)?.content}
+              />
+            ))}
+          </ul>
+        ) : (
+          <p className="pt-4 text-sm text-muted-foreground sm:ml-10">No sections yet.</p>
+        )}
+      </Collapse>
+    </>
   )
 }
 
@@ -117,7 +172,7 @@ export default function AdminMeetings() {
     <section>
       <title>Meeting notes | Briggs Davis</title>
 
-      <div className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-4 px-1">
+      <div className="admin-card mb-6 flex min-h-21 flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-semibold tracking-tight">Meeting notes</h1>
         {creating ? null : (
           <button type="button" onClick={() => setCreating(true)} className={primaryButton}>
@@ -193,7 +248,7 @@ export default function AdminMeetings() {
       ) : null}
 
       {error ? (
-        <p role="alert" className="mb-4 text-sm text-red-800">
+        <p role="alert" className="admin-card mb-6 text-sm text-red-800">
           {error}
         </p>
       ) : null}

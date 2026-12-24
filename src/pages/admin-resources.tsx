@@ -159,7 +159,7 @@ export default function AdminResources() {
     <section>
       <title>Resources | Briggs Davis</title>
 
-      <div className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-4 px-1">
+      <div className="admin-card mb-6 flex min-h-21 flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-semibold tracking-tight">Resources</h1>
         {creating ? null : (
           <button type="button" onClick={() => setCreating(true)} className={primaryButton}>

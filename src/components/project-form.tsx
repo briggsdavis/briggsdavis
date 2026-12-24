@@ -4,7 +4,7 @@ import { ConvexError } from "convex/values"
 import { useRef, useState, type FormEvent } from "react"
 import { Link, useNavigate } from "react-router"
 import { routes } from "@/app/routes"
-import { primaryButton, quietButton } from "@/lib/button-class"
+import { primaryButton, quietButton, secondaryButton } from "@/lib/button-class"
 import { inputClass } from "@/lib/input-class"
 import { api } from "../../convex/_generated/api"
 import type { Id } from "../../convex/_generated/dataModel"
@@ -117,14 +117,14 @@ export default function ProjectForm({
       <title>{`${project ? "Edit project" : "New project"} | Briggs Davis`}</title>
 
       {pending ? (
-        <span className="text-sm text-muted-foreground">Projects</span>
+        <span className={`${secondaryButton} opacity-50`}>Projects</span>
       ) : (
-        <Link className={`${quietButton} -ml-4`} to={routes.adminProjects}>
+        <Link className={secondaryButton} to={routes.adminProjects}>
           Projects
         </Link>
       )}
 
-      <h1 className="mt-2 mb-6 px-1 text-3xl font-semibold tracking-tight">
+      <h1 className="admin-card mt-4 mb-6 text-3xl font-semibold tracking-tight">
         {project ? "Edit project" : "New project"}
       </h1>
 
@@ -280,7 +280,7 @@ export default function ProjectForm({
         </fieldset>
 
         {error ? (
-          <p role="alert" className="mt-6 text-sm text-red-800">
+          <p role="alert" className="admin-card mt-6 text-sm text-red-800">
             {error}
           </p>
         ) : null}

@@ -314,6 +314,20 @@
   text-decoration-color: currentcolor;
 }
 
+/* Rows that can be dragged. A hold on a touch screen would otherwise select text or open a menu. */
+@media (pointer: coarse) {
+  .drag-row:not(:has([data-no-drag])) {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+
+.dragging-row,
+.dragging-row * {
+  cursor: grabbing !important;
+}
+
 .rich-text {
   line-height: 1.65;
   overflow-wrap: anywhere;
