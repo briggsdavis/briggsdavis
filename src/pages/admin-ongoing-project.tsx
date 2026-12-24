@@ -3,17 +3,20 @@ import { useState, type FormEvent } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 import { routes } from "@/app/routes"
 import DeleteButton from "@/components/delete-button"
+import KindPicker from "@/components/kind-picker"
+import StatusSwitch from "@/components/status-switch"
 import StepEditor from "@/components/step-editor"
 import StepProgress from "@/components/step-progress"
+import { primaryButton, quietButton, secondaryButton } from "@/lib/button-class"
 import { errorMessage } from "@/lib/error-message"
 import { inputClass } from "@/lib/input-class"
-import { formatFinishDate, kindLabels } from "@/lib/ongoing"
-import { useOngoingSteps } from "@/lib/use-ongoing-steps"
+import { summary, type OngoingProject } from "@/lib/ongoing"
+import { useOngoingProject } from "@/lib/use-ongoing-project"
 import { api } from "../../convex/_generated/api"
-import type { Doc } from "../../convex/_generated/dataModel"
 
-function DetailsForm({ project, close }: { project: Doc<"ongoing">; close: () => void }) {
+function DetailsForm({ project, close }: { project: OngoingProject; close: () => void }) {
   const update = useMutation(api.ongoing.update)
+  const [kind, setKind] = useState(project.kind)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState("")
 
@@ -29,7 +32,8 @@ function DetailsForm({ project, close }: { project: Doc<"ongoing">; close: () =>
       await update({
         id: project._id,
         title: String(data.get("title")),
-        finishDate: String(data.get("finishDate")),
+        finishDate: String(data.get("finishDate")) || undefined,
+        kind,
       })
       close()
     } catch (cause) {
@@ -39,7 +43,7 @@ function DetailsForm({ project, close }: { project: Doc<"ongoing">; close: () =>
   }
 
   return (
-    <form onSubmit={save} aria-busy={pending}>
+    <form onSubmit={save} aria-busy={pending} className="animate-admin-enter">
       <fieldset disabled={pending} className="flex flex-wrap items-end gap-4 disabled:opacity-60">
         <label className="grid flex-1 basis-60 gap-2 text-sm">
           Title
@@ -52,27 +56,30 @@ function DetailsForm({ project, close }: { project: Doc<"ongoing">; close: () =>
           />
         </label>
         <label className="grid basis-52 gap-2 text-sm">
-          Finish date
+          Finish date (optional)
           <input
             className={inputClass}
             name="finishDate"
             type="date"
             defaultValue={project.finishDate}
-            required
           />
         </label>
-        <div className="flex min-h-13 items-center gap-6">
-          <button
-            type="submit"
-            className="rounded-full bg-black px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-black/80"
-          >
+        <KindPicker value={kind} onChange={setKind} />
+        <div className="flex items-center gap-3">
+          <button type="submit" className={primaryButton}>
             {pending ? "Saving…" : "Save changes"}
           </button>
-          <button type="button" onClick={close} className="min-h-11 text-sm">
+          <button type="button" onClick={close} className={quietButton}>
             Cancel
           </button>
         </div>
       </fieldset>
+      {kind === project.kind ? null : (
+        <p className="mt-4 animate-admin-enter text-sm text-muted-foreground">
+          Saving updates the default steps to match the new type. Ticked steps and steps you added
+          stay.
+        </p>
+      )}
       {error ? (
         <p role="alert" className="mt-4 text-sm text-red-800">
           {error}
@@ -82,10 +89,10 @@ function DetailsForm({ project, close }: { project: Doc<"ongoing">; close: () =>
   )
 }
 
-function OngoingProject({ project }: { project: Doc<"ongoing"> }) {
+function ProjectView({ project }: { project: OngoingProject }) {
   const remove = useMutation(api.ongoing.remove)
   const navigate = useNavigate()
-  const { error, add, toggle, move, remove: removeStep } = useOngoingSteps(project)
+  const { error, setStatus, add, toggle, move, remove: removeStep } = useOngoingProject(project)
   const [editing, setEditing] = useState(false)
 
   return (
@@ -95,21 +102,20 @@ function OngoingProject({ project }: { project: Doc<"ongoing"> }) {
       {editing ? (
         <DetailsForm project={project} close={() => setEditing(false)} />
       ) : (
-        <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="flex animate-admin-enter flex-wrap items-end justify-between gap-6">
           <div className="min-w-0">
             <h1 className="text-4xl font-semibold tracking-tight wrap-anywhere sm:text-5xl">
               {project.title}
             </h1>
-            <p className="mt-3 text-muted-foreground">
-              {kindLabels[project.kind]}, due {formatFinishDate(project.finishDate)}
-            </p>
+            <p className="mt-3 text-muted-foreground">{summary(project)}</p>
           </div>
-          <div className="flex items-center gap-6">
-            <button
-              type="button"
-              onClick={() => setEditing(true)}
-              className="min-h-11 rounded-full border border-border/60 px-6 text-sm transition-colors hover:bg-card"
-            >
+          <div className="flex flex-wrap items-center gap-3">
+            <StatusSwitch
+              value={project.status}
+              label={`Status of ${project.title}`}
+              onChange={setStatus}
+            />
+            <button type="button" onClick={() => setEditing(true)} className={secondaryButton}>
               Edit
             </button>
             <DeleteButton
@@ -124,7 +130,7 @@ function OngoingProject({ project }: { project: Doc<"ongoing"> }) {
       )}
 
       <div className="my-8">
-        <StepProgress steps={project.steps} />
+        <StepProgress steps={project.steps} label="Project completion" />
       </div>
 
       {error ? (
@@ -154,11 +160,11 @@ export default function AdminOngoingProject() {
     return (
       <div>
         <h1 className="text-4xl font-semibold tracking-tight">Project not found.</h1>
-        <Link to={routes.adminOngoing} className="mt-6 inline-block text-sm">
+        <Link to={routes.adminOngoing} className={`${secondaryButton} mt-6`}>
           Back to ongoing
         </Link>
       </div>
     )
 
-  return <OngoingProject key={project._id} project={project} />
+  return <ProjectView key={project._id} project={project} />
 }

@@ -33,11 +33,21 @@ export default defineSchema({
     .index("by_featured", ["featured"]),
   ongoing: defineTable({
     title: v.string(),
-    kind: v.union(v.literal("website"), v.literal("system")),
+    kind: v.union(v.literal("website"), v.literal("system"), v.literal("both")),
+    // Missing on projects created before this field existed, which count as active.
+    status: v.optional(v.union(v.literal("active"), v.literal("pipeline"))),
     // A calendar date, YYYY-MM-DD.
-    finishDate: v.string(),
+    finishDate: v.optional(v.string()),
     // Capped at maxSteps, so the ordered list can live on the document.
-    steps: v.array(v.object({ id: v.string(), title: v.string(), done: v.boolean() })),
+    steps: v.array(
+      v.object({
+        id: v.string(),
+        title: v.string(),
+        done: v.boolean(),
+        // Missing on steps saved before phases existed. Read them through withPhases.
+        phase: v.optional(v.union(v.literal("contract"), v.literal("build"), v.literal("check"))),
+      }),
+    ),
   }).index("by_finishDate", ["finishDate"]),
   resources: defineTable({
     title: v.string(),

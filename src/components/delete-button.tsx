@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { dangerButton } from "@/lib/button-class"
 import { errorMessage } from "@/lib/error-message"
 
 export default function DeleteButton({
@@ -32,7 +33,7 @@ export default function DeleteButton({
         onClick={remove}
         disabled={pending}
         aria-label={`Delete ${title}`}
-        className="min-h-11 text-sm text-red-800 disabled:opacity-60"
+        className={dangerButton}
       >
         {pending ? "Deleting…" : "Delete"}
       </button>

@@ -2,32 +2,31 @@ import { useMutation } from "convex/react"
 import { useState, type FormEvent } from "react"
 import { Link, useNavigate } from "react-router"
 import { routes } from "@/app/routes"
+import KindPicker from "@/components/kind-picker"
+import StatusSwitch from "@/components/status-switch"
 import StepEditor from "@/components/step-editor"
+import { primaryButton, quietButton } from "@/lib/button-class"
 import { errorMessage } from "@/lib/error-message"
 import { inputClass } from "@/lib/input-class"
-import { kindLabels, type Step } from "@/lib/ongoing"
+import type { Status } from "@/lib/ongoing"
 import { api } from "../../convex/_generated/api"
-import { defaultSteps, moveStep } from "../../convex/model/steps"
-
-type Kind = keyof typeof defaultSteps
-
-const draftStep = (title: string): Step => ({ id: crypto.randomUUID(), title, done: false })
+import {
+  changeKind,
+  createDefaultSteps,
+  createStep,
+  moveStep,
+  withPhases,
+  type Kind,
+} from "../../convex/model/steps"
 
 export default function AdminOngoingNew() {
   const create = useMutation(api.ongoing.create)
   const navigate = useNavigate()
   const [kind, setKind] = useState<Kind>("website")
-  // One draft per type, so switching back and forth keeps edits.
-  const [drafts, setDrafts] = useState(() => ({
-    website: defaultSteps.website.map(draftStep),
-    system: defaultSteps.system.map(draftStep),
-  }))
+  const [status, setStatus] = useState<Status>("active")
+  const [steps, setSteps] = useState(() => createDefaultSteps("website"))
   const [pending, setPending] = useState(false)
   const [error, setError] = useState("")
-  const steps = drafts[kind]
-
-  const changeSteps = (change: (steps: Step[]) => Step[]) =>
-    setDrafts((current) => ({ ...current, [kind]: change(current[kind]) }))
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -40,9 +39,10 @@ export default function AdminOngoingNew() {
     try {
       const id = await create({
         title: String(data.get("title")),
-        finishDate: String(data.get("finishDate")),
+        finishDate: String(data.get("finishDate")) || undefined,
         kind,
-        steps: steps.map((step) => step.title),
+        status,
+        steps: steps.map(({ title, phase }) => ({ title, phase })),
       })
       navigate(routes.adminOngoingProject(id), { replace: true })
     } catch (cause) {
@@ -70,56 +70,44 @@ export default function AdminOngoingNew() {
             </label>
 
             <label className="grid gap-2 text-sm">
-              Finish date
-              <input className={inputClass} name="finishDate" type="date" required />
+              Finish date (optional)
+              <input className={inputClass} name="finishDate" type="date" />
             </label>
 
-            <fieldset>
-              <legend className="mb-2 text-sm">Type</legend>
-              <div className="flex gap-2">
-                {(["website", "system"] as const).map((value) => (
-                  <label
-                    key={value}
-                    className="flex min-h-11 cursor-pointer items-center rounded-full border border-border/60 px-5 text-sm font-medium transition-colors has-checked:border-black has-checked:bg-black has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
-                  >
-                    <input
-                      type="radio"
-                      name="kind"
-                      value={value}
-                      checked={kind === value}
-                      onChange={() => setKind(value)}
-                      className="sr-only"
-                    />
-                    {kindLabels[value]}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            <KindPicker
+              value={kind}
+              onChange={(next) => {
+                setSteps((current) => changeKind(current, kind, next))
+                setKind(next)
+              }}
+            />
+
+            <div>
+              <p aria-hidden="true" className="mb-2 text-sm">
+                Status
+              </p>
+              <StatusSwitch value={status} label="Status" onChange={setStatus} />
+            </div>
           </div>
 
           <div>
-            <h2 className="mb-4 text-xl font-medium tracking-tight">Steps</h2>
             <StepEditor
-              key={kind}
               steps={steps}
-              onAdd={(title) => {
-                changeSteps((current) => [...current, draftStep(title)])
+              onAdd={(title, phase) => {
+                setSteps((current) => withPhases([...current, createStep(title, phase)]))
                 return true
               }}
-              onMove={(id, to) => changeSteps((current) => moveStep(current, id, to))}
-              onRemove={(id) => changeSteps((current) => current.filter((step) => step.id !== id))}
+              onMove={(id, phase, to) => setSteps((current) => moveStep(current, id, phase, to))}
+              onRemove={(id) => setSteps((current) => current.filter((step) => step.id !== id))}
             />
           </div>
 
-          <div className="flex items-center gap-6 border-t border-border/40 pt-8 lg:col-span-2">
-            <button
-              type="submit"
-              className="rounded-full bg-black px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-black/80 disabled:cursor-wait"
-            >
+          <div className="flex items-center gap-3 border-t border-border/40 pt-8 lg:col-span-2">
+            <button type="submit" className={primaryButton}>
               {pending ? "Creating…" : "Create project"}
             </button>
             {pending ? null : (
-              <Link className="text-sm" to={routes.adminOngoing}>
+              <Link className={quietButton} to={routes.adminOngoing}>
                 Cancel
               </Link>
             )}

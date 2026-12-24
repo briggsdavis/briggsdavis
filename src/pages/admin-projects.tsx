@@ -1,6 +1,7 @@
 import { usePaginatedQuery } from "convex/react"
 import { Link, useLocation } from "react-router"
 import { routes } from "@/app/routes"
+import { primaryButton, secondaryButton } from "@/lib/button-class"
 import { api } from "../../convex/_generated/api"
 import DeleteProject from "../components/delete-project"
 
@@ -22,10 +23,7 @@ export default function AdminProjects() {
           <h1 className="text-5xl font-semibold tracking-tight sm:text-6xl">Projects</h1>
           <p className="mt-4 text-muted-foreground">The studio’s work.</p>
         </div>
-        <Link
-          to={routes.adminNewProject}
-          className="rounded-full bg-black px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-black/80"
-        >
+        <Link to={routes.adminNewProject} className={primaryButton}>
           New project
         </Link>
       </div>
@@ -41,7 +39,7 @@ export default function AdminProjects() {
       ) : results.length === 0 ? (
         <p className="border-t border-border/40 py-12 text-muted-foreground">No projects yet.</p>
       ) : (
-        <ul className="divide-y divide-border/40 border-y border-border/40">
+        <ul className="animate-admin-enter divide-y divide-border/40 border-y border-border/40">
           {results.map(({ _id, ...project }) => (
             <li key={_id} className="flex flex-wrap items-center gap-5 py-6 sm:gap-8">
               {project.coverUrl ? (
@@ -57,12 +55,14 @@ export default function AdminProjects() {
 
               <div className="min-w-0 flex-1 basis-40">
                 <h2 className="truncate text-xl font-medium tracking-tight sm:text-2xl">
-                  <Link to={routes.adminEditProject(project.slug)}>{project.title}</Link>
+                  <Link to={routes.adminEditProject(project.slug)} className="admin-link">
+                    {project.title}
+                  </Link>
                 </h2>
 
                 <Link
                   to={routes.project(project.slug)}
-                  className="mt-1 block truncate text-sm text-muted-foreground"
+                  className="mt-1 block truncate text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
                   /work/{project.slug}
                 </Link>
@@ -85,7 +85,7 @@ export default function AdminProjects() {
           type="button"
           onClick={() => loadMore(20)}
           disabled={status === "LoadingMore"}
-          className="mt-8 rounded-full border border-border/40 px-6 py-3 text-sm transition-colors disabled:opacity-60"
+          className={`${secondaryButton} mt-8`}
         >
           {status === "LoadingMore" ? "Loading…" : "Load more"}
         </button>

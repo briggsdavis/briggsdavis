@@ -3,11 +3,13 @@ import { ChevronDown } from "lucide-react"
 import { useState } from "react"
 import { NavLink, useLocation } from "react-router"
 import { routes } from "@/app/routes"
-import { completion } from "@/lib/ongoing"
+import Collapse from "@/components/collapse"
+import { iconButton } from "@/lib/button-class"
+import { completion, statusLabels } from "@/lib/ongoing"
 import { api } from "../../convex/_generated/api"
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `flex min-h-11 flex-1 items-center rounded-lg px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${isActive ? "bg-black text-white" : "text-muted-foreground hover:bg-card hover:text-foreground"}`
+  `flex min-h-11 flex-1 items-center rounded-lg px-4 text-sm font-medium transition duration-200 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 ${isActive ? "bg-black text-white" : "text-muted-foreground hover:bg-card hover:text-foreground"}`
 
 export default function AdminSidebar({
   menuOpen,
@@ -18,6 +20,9 @@ export default function AdminSidebar({
 }) {
   const { pathname } = useLocation()
   const projects = useQuery(api.ongoing.list)
+  const sorted = projects?.toSorted(
+    (a, b) => Number(a.status === "pipeline") - Number(b.status === "pipeline"),
+  )
   const [expanded, setExpanded] = useState(pathname.startsWith(routes.adminOngoing))
 
   return (
@@ -54,40 +59,46 @@ export default function AdminSidebar({
               aria-expanded={expanded}
               aria-controls="admin-ongoing-links"
               aria-label="Ongoing projects"
-              className="flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground focus-visible:outline-2"
+              className={iconButton}
             >
               <ChevronDown
                 aria-hidden="true"
-                className={`size-4 transition-transform motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`}
+                className={`size-4 transition-transform duration-300 motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`}
               />
             </button>
           </div>
 
-          <ul
-            id="admin-ongoing-links"
-            hidden={!expanded}
-            className="mt-1 ml-4 border-l border-border/40 pl-2"
-          >
-            {projects?.length === 0 ? (
-              <li className="px-3 py-2 text-sm text-muted-foreground">No ongoing projects.</li>
-            ) : null}
-            {projects?.map((project) => (
-              <li key={project._id}>
-                <NavLink
-                  to={routes.adminOngoingProject(project._id)}
-                  onClick={closeMenu}
-                  className={({ isActive }) =>
-                    `flex min-h-10 items-center justify-between gap-3 rounded-lg px-3 text-sm transition-colors focus-visible:outline-2 ${isActive ? "bg-secondary font-medium" : "text-muted-foreground hover:bg-card hover:text-foreground"}`
-                  }
-                >
-                  <span className="truncate">{project.title}</span>
-                  <span className="shrink-0 text-xs tabular-nums">
-                    {completion(project.steps).percent}%
-                  </span>
-                </NavLink>
-              </li>
-            ))}
-          </ul>
+          <Collapse id="admin-ongoing-links" open={expanded}>
+            <ul className="mt-1 ml-4 border-l border-border/40 pl-2">
+              {projects?.length === 0 ? (
+                <li className="px-3 py-2 text-sm text-muted-foreground">No ongoing projects.</li>
+              ) : null}
+              {sorted?.map((project) => (
+                <li key={project._id}>
+                  <NavLink
+                    to={routes.adminOngoingProject(project._id)}
+                    onClick={closeMenu}
+                    className={({ isActive }) =>
+                      `flex min-h-10 items-center justify-between gap-3 rounded-lg px-3 text-sm transition duration-200 focus-visible:outline-2 active:scale-[0.97] ${isActive ? "bg-secondary font-medium" : "text-muted-foreground hover:bg-card hover:text-foreground"}`
+                    }
+                  >
+                    <span
+                      aria-hidden="true"
+                      title={statusLabels[project.status]}
+                      className={`size-2 shrink-0 rounded-full border transition-colors ${project.status === "active" ? "border-green-600 bg-green-600" : "border-muted-foreground"}`}
+                    />
+                    <span className="min-w-0 flex-1 truncate">
+                      {project.title}
+                      <span className="sr-only">, {statusLabels[project.status]}</span>
+                    </span>
+                    <span className="shrink-0 text-xs tabular-nums">
+                      {completion(project.steps).percent}%
+                    </span>
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </Collapse>
         </div>
 
         <NavLink to={routes.adminResources} onClick={closeMenu} className={linkClass}>

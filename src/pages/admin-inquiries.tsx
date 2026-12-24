@@ -1,6 +1,7 @@
 import { usePaginatedQuery } from "convex/react"
 import { useState } from "react"
 import Inquiry from "@/components/inquiry"
+import { secondaryButton } from "@/lib/button-class"
 import { api } from "../../convex/_generated/api"
 
 export default function AdminInquiries() {
@@ -29,7 +30,7 @@ export default function AdminInquiries() {
             type="button"
             aria-pressed={archived === value}
             onClick={() => setArchived(value)}
-            className={`min-h-11 rounded-full px-5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${archived === value ? "bg-black text-white" : "text-muted-foreground hover:bg-card hover:text-foreground"}`}
+            className={`min-h-11 cursor-pointer rounded-full px-5 text-sm font-medium transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95 ${archived === value ? "bg-black text-white" : "text-muted-foreground hover:bg-card hover:text-foreground"}`}
           >
             {value ? "Archived" : "Inbox"}
           </button>
@@ -45,7 +46,7 @@ export default function AdminInquiries() {
           {archived ? "Nothing archived." : "All quiet. New inquiries will appear here."}
         </output>
       ) : (
-        <ul className="divide-y divide-border/40 border-y border-border/40">
+        <ul className="animate-admin-enter divide-y divide-border/40 border-y border-border/40">
           {results.map((inquiry) => (
             <li key={inquiry._id}>
               <Inquiry inquiry={inquiry} />
@@ -59,7 +60,7 @@ export default function AdminInquiries() {
           type="button"
           onClick={() => loadMore(20)}
           disabled={status === "LoadingMore"}
-          className="mt-8 min-h-11 rounded-full border border-border/40 px-6 text-sm transition-colors hover:bg-card disabled:opacity-50"
+          className={`${secondaryButton} mt-8`}
         >
           {status === "LoadingMore" ? "Loading…" : "Load more"}
         </button>

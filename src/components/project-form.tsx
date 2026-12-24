@@ -4,6 +4,7 @@ import { ConvexError } from "convex/values"
 import { useRef, useState, type FormEvent } from "react"
 import { Link, useNavigate } from "react-router"
 import { routes } from "@/app/routes"
+import { primaryButton, quietButton } from "@/lib/button-class"
 import { inputClass } from "@/lib/input-class"
 import { api } from "../../convex/_generated/api"
 import type { Id } from "../../convex/_generated/dataModel"
@@ -118,7 +119,7 @@ export default function ProjectForm({
       {pending ? (
         <span className="text-sm text-muted-foreground">Projects</span>
       ) : (
-        <Link className="text-sm" to={routes.admin}>
+        <Link className={`${quietButton} -ml-4`} to={routes.admin}>
           Projects
         </Link>
       )}
@@ -226,7 +227,7 @@ export default function ProjectForm({
                           onClick={() =>
                             setExistingGallery((ids) => ids.filter((value) => value !== id))
                           }
-                          className="text-xs"
+                          className={quietButton}
                         >
                           Remove
                         </button>
@@ -265,16 +266,13 @@ export default function ProjectForm({
             Featured
           </label>
 
-          <div className="flex items-center gap-6 border-t border-border/40 pt-8">
-            <button
-              type="submit"
-              className="rounded-full bg-black px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-black/80 disabled:cursor-wait"
-            >
+          <div className="flex items-center gap-3 border-t border-border/40 pt-8">
+            <button type="submit" className={primaryButton}>
               {pending ? "Saving…" : project ? "Save changes" : "Create project"}
             </button>
 
             {!pending ? (
-              <Link className="text-sm" to={routes.admin}>
+              <Link className={quietButton} to={routes.admin}>
                 Cancel
               </Link>
             ) : null}

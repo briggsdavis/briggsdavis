@@ -1,7 +1,9 @@
 import { useMutation, usePaginatedQuery } from "convex/react"
 import { Check, Copy } from "lucide-react"
 import { useEffect, useState, type FormEvent } from "react"
+import Collapse from "@/components/collapse"
 import DeleteButton from "@/components/delete-button"
+import { primaryButton, quietButton, secondaryButton } from "@/lib/button-class"
 import { errorMessage } from "@/lib/error-message"
 import { inputClass } from "@/lib/input-class"
 import { api } from "../../convex/_generated/api"
@@ -37,7 +39,7 @@ function ResourceForm({ resource, close }: { resource?: Doc<"resources">; close:
   }
 
   return (
-    <form onSubmit={save} aria-busy={pending} className="py-6">
+    <form onSubmit={save} aria-busy={pending} className="animate-admin-enter py-6">
       <fieldset disabled={pending} className="grid gap-5 disabled:opacity-60">
         <label className="grid gap-2 text-sm">
           Title
@@ -60,14 +62,11 @@ function ResourceForm({ resource, close }: { resource?: Doc<"resources">; close:
             required
           />
         </label>
-        <div className="flex items-center gap-6">
-          <button
-            type="submit"
-            className="rounded-full bg-black px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-black/80"
-          >
+        <div className="flex items-center gap-3">
+          <button type="submit" className={primaryButton}>
             {pending ? "Saving…" : resource ? "Save changes" : "Create resource"}
           </button>
-          <button type="button" onClick={close} className="min-h-11 text-sm">
+          <button type="button" onClick={close} className={quietButton}>
             Cancel
           </button>
         </div>
@@ -100,11 +99,7 @@ function CopyButton({ title, content }: { title: string; content: string }) {
   }
 
   return (
-    <button
-      type="button"
-      onClick={copy}
-      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-black px-5 text-sm font-medium text-white transition-colors hover:bg-black/80"
-    >
+    <button type="button" onClick={copy} className={primaryButton}>
       {status === "copied" ? (
         <Check aria-hidden="true" className="size-4" />
       ) : (
@@ -125,7 +120,7 @@ function Resource({ resource }: { resource: Doc<"resources"> }) {
   if (editing) return <ResourceForm resource={resource} close={() => setEditing(false)} />
 
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 py-5">
+    <div className="flex animate-admin-enter flex-wrap items-center gap-x-6 gap-y-3 py-5">
       <div className="min-w-0 flex-1 basis-60">
         <h2 className="text-xl font-medium tracking-tight wrap-anywhere sm:text-2xl">
           {resource.title}
@@ -134,13 +129,13 @@ function Resource({ resource }: { resource: Doc<"resources"> }) {
           {resource.content}
         </p>
       </div>
-      <div className="flex items-center gap-5">
+      <div className="flex items-center gap-2">
         <CopyButton title={resource.title} content={resource.content} />
         <button
           type="button"
           onClick={() => setEditing(true)}
           aria-label={`Edit ${resource.title}`}
-          className="min-h-11 text-sm"
+          className={quietButton}
         >
           Edit
         </button>
@@ -152,6 +147,8 @@ function Resource({ resource }: { resource: Doc<"resources"> }) {
 
 export default function AdminResources() {
   const [creating, setCreating] = useState(false)
+  // A new key clears the form each time it closes.
+  const [formKey, setFormKey] = useState(0)
   const { results, status, loadMore } = usePaginatedQuery(
     api.resources.list,
     {},
@@ -165,21 +162,23 @@ export default function AdminResources() {
       <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
         <h1 className="text-5xl font-semibold tracking-tight sm:text-6xl">Resources</h1>
         {creating ? null : (
-          <button
-            type="button"
-            onClick={() => setCreating(true)}
-            className="rounded-full bg-black px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-black/80"
-          >
+          <button type="button" onClick={() => setCreating(true)} className={primaryButton}>
             New resource
           </button>
         )}
       </div>
 
-      {creating ? (
+      <Collapse open={creating}>
         <div className="border-t border-border/40">
-          <ResourceForm close={() => setCreating(false)} />
+          <ResourceForm
+            key={formKey}
+            close={() => {
+              setCreating(false)
+              setFormKey((key) => key + 1)
+            }}
+          />
         </div>
-      ) : null}
+      </Collapse>
 
       {status === "LoadingFirstPage" ? (
         <output className="block border-t border-border/40 py-10 text-sm text-muted-foreground">
@@ -188,7 +187,7 @@ export default function AdminResources() {
       ) : results.length === 0 ? (
         <p className="border-t border-border/40 py-12 text-muted-foreground">No resources yet.</p>
       ) : (
-        <ul className="divide-y divide-border/40 border-y border-border/40">
+        <ul className="animate-admin-enter divide-y divide-border/40 border-y border-border/40">
           {results.map((resource) => (
             <li key={resource._id}>
               <Resource resource={resource} />
@@ -202,7 +201,7 @@ export default function AdminResources() {
           type="button"
           onClick={() => loadMore(20)}
           disabled={status === "LoadingMore"}
-          className="mt-8 rounded-full border border-border/40 px-6 py-3 text-sm transition-colors disabled:opacity-60"
+          className={`${secondaryButton} mt-8`}
         >
           {status === "LoadingMore" ? "Loading…" : "Load more"}
         </button>

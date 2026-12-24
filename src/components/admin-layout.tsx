@@ -5,6 +5,7 @@ import { useEffect, useState } from "react"
 import { Link, Navigate, Outlet, useLocation } from "react-router"
 import { routes } from "@/app/routes"
 import AdminSidebar from "@/components/admin-sidebar"
+import { iconButton, quietButton } from "@/lib/button-class"
 
 export default function AdminLayout() {
   const { isLoading, isAuthenticated } = useConvexAuth()
@@ -42,7 +43,7 @@ export default function AdminLayout() {
   if (!isAuthenticated) return <Navigate to={routes.login} replace />
 
   return (
-    <div className="min-h-svh bg-background" data-no-page-transition>
+    <div className="admin min-h-svh bg-background" data-no-page-transition>
       <meta name="robots" content="noindex, nofollow" />
       <a
         href="#admin-content"
@@ -61,18 +62,22 @@ export default function AdminLayout() {
           <span className="text-lg font-semibold tracking-tight">Studio</span>
         </Link>
 
-        <div className="flex items-center gap-4 text-sm sm:gap-6">
+        <div className="flex items-center gap-1 text-sm sm:gap-2">
           <Link
             to={routes.home}
-            className="inline-flex min-h-11 items-center gap-1.5 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4"
+            className={`${quietButton} group text-muted-foreground hover:text-foreground`}
           >
-            View site <ArrowUpRight aria-hidden="true" className="size-3.5" />
+            View site{" "}
+            <ArrowUpRight
+              aria-hidden="true"
+              className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
           </Link>
           <button
             type="button"
             onClick={logout}
             disabled={pending}
-            className="min-h-11 font-medium focus-visible:outline-2 focus-visible:outline-offset-4 disabled:opacity-50"
+            className={`${quietButton} font-medium`}
           >
             {pending ? "Logging out…" : "Log out"}
           </button>
@@ -82,7 +87,7 @@ export default function AdminLayout() {
             aria-expanded={menuOpen}
             aria-controls="admin-sidebar"
             aria-label="Menu"
-            className="-mr-2 flex size-11 items-center justify-center rounded-full focus-visible:outline-2 md:hidden"
+            className={`${iconButton} -mr-2 md:hidden`}
           >
             {menuOpen ? (
               <X aria-hidden="true" className="size-5" />
@@ -106,7 +111,10 @@ export default function AdminLayout() {
               {error}
             </p>
           ) : null}
-          <Outlet />
+          {/* A new key per page restarts the entrance animation. */}
+          <div key={pathname} className="animate-admin-enter">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

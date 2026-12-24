@@ -1,16 +1,29 @@
 import { ConvexError, v } from "convex/values"
-import type { Id } from "./_generated/dataModel"
+import type { Doc, Id } from "./_generated/dataModel"
 import { mutation, query, type MutationCtx } from "./_generated/server"
 import { requireAdmin } from "./model/admin"
-import { maxSteps, maxStepTitle, moveStep } from "./model/steps"
+import {
+  changeKind,
+  createStep,
+  maxSteps,
+  maxStepTitle,
+  moveStep,
+  withPhases,
+  type Phase,
+} from "./model/steps"
 import schema from "./schema"
 
 const maxProjects = 200
 const ongoing = schema.doc("ongoing")
+const phase = v.union(v.literal("contract"), v.literal("build"), v.literal("check"))
+const status = v.union(v.literal("active"), v.literal("pipeline"))
+const step = v.object({ id: v.string(), title: v.string(), done: v.boolean(), phase })
 
-function validateDetails(args: { title: string; finishDate: string }) {
+function validateDetails(args: { title: string; finishDate?: string }) {
   const title = args.title.trim()
   if (!title || title.length > 120) throw new ConvexError("Enter a title under 120 characters.")
+
+  if (args.finishDate === undefined) return { title, finishDate: undefined }
 
   const date = new Date(`${args.finishDate}T00:00:00Z`)
   if (
@@ -24,13 +37,19 @@ function validateDetails(args: { title: string; finishDate: string }) {
   return { title, finishDate: args.finishDate }
 }
 
-function newStep(value: string) {
+function newStep(value: string, stepPhase: Phase) {
   const title = value.trim()
   if (!title || title.length > maxStepTitle)
     throw new ConvexError(`Enter a step under ${maxStepTitle} characters.`)
 
-  return { id: crypto.randomUUID(), title, done: false }
+  return createStep(title, stepPhase)
 }
+
+const normalize = (project: Doc<"ongoing">) => ({
+  ...project,
+  status: project.status ?? ("active" as const),
+  steps: withPhases(project.steps),
+})
 
 async function getProject(ctx: MutationCtx, id: Id<"ongoing">) {
   await requireAdmin(ctx)
@@ -38,23 +57,32 @@ async function getProject(ctx: MutationCtx, id: Id<"ongoing">) {
   const project = await ctx.db.get("ongoing", id)
   if (!project) throw new ConvexError("Project not found.")
 
-  return project
+  return normalize(project)
 }
 
 export const list = query({
   args: {},
-  returns: v.array(ongoing),
+  returns: v.array(v.object({ ...ongoing.fields, status, steps: v.array(step) })),
   handler: async (ctx) => {
     await requireAdmin(ctx)
 
-    return await ctx.db.query("ongoing").withIndex("by_finishDate").take(maxProjects)
+    const projects = await ctx.db.query("ongoing").withIndex("by_finishDate").take(maxProjects)
+    // The index puts projects without a date first. They belong last.
+    return [
+      ...projects.filter((project) => project.finishDate),
+      ...projects.filter((project) => !project.finishDate),
+    ].map(normalize)
   },
 })
 
 export const create = mutation({
-  args: { ...ongoing.pick("title", "kind", "finishDate").fields, steps: v.array(v.string()) },
+  args: {
+    ...ongoing.pick("title", "kind", "finishDate").fields,
+    status,
+    steps: v.array(step.pick("title", "phase")),
+  },
   returns: v.id("ongoing"),
-  handler: async (ctx, { kind, steps, ...details }) => {
+  handler: async (ctx, { kind, status: projectStatus, steps, ...details }) => {
     await requireAdmin(ctx)
 
     if (steps.length > maxSteps) throw new ConvexError(`Use up to ${maxSteps} steps.`)
@@ -64,17 +92,33 @@ export const create = mutation({
     return await ctx.db.insert("ongoing", {
       ...validateDetails(details),
       kind,
-      steps: steps.map(newStep),
+      status: projectStatus,
+      steps: withPhases(steps.map((item) => newStep(item.title, item.phase))),
     })
   },
 })
 
 export const update = mutation({
-  args: { id: v.id("ongoing"), title: v.string(), finishDate: v.string() },
+  args: { id: v.id("ongoing"), ...ongoing.pick("title", "kind", "finishDate").fields },
   returns: v.null(),
-  handler: async (ctx, { id, ...details }) => {
-    await getProject(ctx, id)
-    await ctx.db.patch("ongoing", id, validateDetails(details))
+  handler: async (ctx, { id, kind, ...details }) => {
+    const project = await getProject(ctx, id)
+    const steps =
+      kind === project.kind ? project.steps : changeKind(project.steps, project.kind, kind)
+    if (steps.length > maxSteps)
+      throw new ConvexError(`Remove some steps first. The limit is ${maxSteps}.`)
+    await ctx.db.patch("ongoing", id, { ...validateDetails(details), kind, steps })
+
+    return null
+  },
+})
+
+export const setStatus = mutation({
+  args: { id: v.id("ongoing"), status },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    await getProject(ctx, args.id)
+    await ctx.db.patch("ongoing", args.id, { status: args.status })
 
     return null
   },
@@ -93,12 +137,14 @@ export const remove = mutation({
 })
 
 export const addStep = mutation({
-  args: { id: v.id("ongoing"), title: v.string() },
+  args: { id: v.id("ongoing"), title: v.string(), phase },
   returns: v.null(),
-  handler: async (ctx, { id, title }) => {
+  handler: async (ctx, { id, title, phase: stepPhase }) => {
     const { steps } = await getProject(ctx, id)
     if (steps.length >= maxSteps) throw new ConvexError(`Use up to ${maxSteps} steps.`)
-    await ctx.db.patch("ongoing", id, { steps: [...steps, newStep(title)] })
+    await ctx.db.patch("ongoing", id, {
+      steps: withPhases([...steps, newStep(title, stepPhase)]),
+    })
 
     return null
   },
@@ -110,7 +156,7 @@ export const setStepDone = mutation({
   handler: async (ctx, { id, stepId, done }) => {
     const { steps } = await getProject(ctx, id)
     await ctx.db.patch("ongoing", id, {
-      steps: steps.map((step) => (step.id === stepId ? { ...step, done } : step)),
+      steps: steps.map((item) => (item.id === stepId ? { ...item, done } : item)),
     })
 
     return null
@@ -118,12 +164,12 @@ export const setStepDone = mutation({
 })
 
 export const reorderStep = mutation({
-  args: { id: v.id("ongoing"), stepId: v.string(), to: v.number() },
+  args: { id: v.id("ongoing"), stepId: v.string(), phase, to: v.number() },
   returns: v.null(),
-  handler: async (ctx, { id, stepId, to }) => {
+  handler: async (ctx, { id, stepId, phase: stepPhase, to }) => {
     const { steps } = await getProject(ctx, id)
-    const index = Math.min(steps.length - 1, Math.max(0, Math.trunc(to)))
-    await ctx.db.patch("ongoing", id, { steps: moveStep(steps, stepId, index) })
+    const index = Math.max(0, Math.trunc(to))
+    await ctx.db.patch("ongoing", id, { steps: moveStep(steps, stepId, stepPhase, index) })
 
     return null
   },
@@ -134,7 +180,7 @@ export const removeStep = mutation({
   returns: v.null(),
   handler: async (ctx, { id, stepId }) => {
     const { steps } = await getProject(ctx, id)
-    await ctx.db.patch("ongoing", id, { steps: steps.filter((step) => step.id !== stepId) })
+    await ctx.db.patch("ongoing", id, { steps: steps.filter((item) => item.id !== stepId) })
 
     return null
   },
