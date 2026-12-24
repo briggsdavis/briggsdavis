@@ -21,6 +21,7 @@ import {
   Users,
 } from "lucide-react"
 import { useState } from "react"
+import { Segments } from "@/components/active-pill"
 import AnimatedNumber from "@/components/analytics/animated-number"
 import BarTable, { type Column } from "@/components/analytics/bar-table"
 import BusyHours from "@/components/analytics/busy-hours"
@@ -338,20 +339,14 @@ export default function AdminAnalytics() {
           </p>
         </div>
 
-        <fieldset className="flex max-w-full flex-wrap gap-1 rounded-3xl bg-secondary p-1 text-sm">
-          <legend className="sr-only">Period</legend>
-          {ranges.map(({ days, label }) => (
-            <button
-              key={days}
-              type="button"
-              aria-pressed={range === days}
-              onClick={() => setRange(days)}
-              className={`min-h-9 cursor-pointer rounded-full px-4 font-medium transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95 ${range === days ? "bg-brand text-white shadow-sm" : "text-foreground/75 hover:bg-white hover:text-foreground"}`}
-            >
-              {label}
-            </button>
-          ))}
-        </fieldset>
+        <Segments
+          legend="Period"
+          options={ranges}
+          value={range}
+          onChange={setRange}
+          className="flex max-w-full flex-wrap gap-1 rounded-3xl bg-secondary p-1 text-sm"
+          buttonClassName="min-h-9 px-4 font-medium"
+        />
       </div>
 
       {shown && overview ? (

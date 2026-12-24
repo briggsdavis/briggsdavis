@@ -10,13 +10,13 @@ export type Count = Report["counts"]["channels"][number]
 export type VitalName = keyof Report["vitals"]
 
 export const ranges = [
-  { days: 1, label: "Today" },
-  { days: 7, label: "7 days" },
-  { days: 30, label: "30 days" },
-  { days: 90, label: "90 days" },
-  { days: 365, label: "12 months" },
+  { value: 1, label: "Today" },
+  { value: 7, label: "7 days" },
+  { value: 30, label: "30 days" },
+  { value: 90, label: "90 days" },
+  { value: 365, label: "12 months" },
 ] as const
-export type Range = (typeof ranges)[number]["days"]
+export type Range = (typeof ranges)[number]["value"]
 
 const dayLength = 24 * 60 * 60 * 1000
 const chunkDays = 14

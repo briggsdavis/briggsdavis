@@ -1,8 +1,14 @@
 import { usePaginatedQuery } from "convex/react"
 import { useState } from "react"
+import { Segments } from "@/components/active-pill"
 import Inquiry from "@/components/inquiry"
 import { secondaryButton } from "@/lib/button-class"
 import { api } from "../../convex/_generated/api"
+
+const views = [
+  { value: "inbox", label: "Inbox" },
+  { value: "archived", label: "Archived" },
+] as const
 
 export default function AdminInquiries() {
   const [archived, setArchived] = useState(false)
@@ -20,20 +26,14 @@ export default function AdminInquiries() {
           Inquiries
         </h1>
 
-        <fieldset className="flex gap-2">
-          <legend className="sr-only">Inquiry status</legend>
-          {[false, true].map((value) => (
-            <button
-              key={String(value)}
-              type="button"
-              aria-pressed={archived === value}
-              onClick={() => setArchived(value)}
-              className={`min-h-11 cursor-pointer rounded-full px-5 text-sm font-medium transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95 ${archived === value ? "bg-brand text-white" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}
-            >
-              {value ? "Archived" : "Inbox"}
-            </button>
-          ))}
-        </fieldset>
+        <Segments
+          legend="Inquiry status"
+          options={views}
+          value={archived ? "archived" : "inbox"}
+          onChange={(view) => setArchived(view === "archived")}
+          className="flex gap-1 rounded-full bg-secondary p-1 text-sm"
+          buttonClassName="min-h-9 px-5 font-medium"
+        />
       </div>
 
       {status === "LoadingFirstPage" ? (
