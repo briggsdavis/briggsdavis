@@ -94,7 +94,7 @@ export default function AdminOngoing() {
       ) : projects.length === 0 ? (
         <p className="admin-card text-muted-foreground">No ongoing projects yet.</p>
       ) : (
-        <div className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 gap-6">
           {(["active", "pipeline"] as const).map((status) => {
             const group = projects.filter((project) => project.status === status)
 

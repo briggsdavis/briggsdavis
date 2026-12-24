@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
 import { primaryButton, quietButton } from "@/lib/button-class"
 import { errorMessage } from "@/lib/error-message"
 import { inputClass } from "@/lib/input-class"
@@ -10,26 +10,39 @@ const today = () => new Intl.DateTimeFormat("en-CA").format(new Date())
 
 export default function MeetingForm({
   meeting,
+  active,
   onSave,
   close,
 }: {
   meeting?: Details
-  onSave: (details: Details) => Promise<unknown>
+  /** Whether the form is showing. Typing starts in the title when it appears. */
+  active: boolean
+  /** The second argument says whether Enter in the title saved the form. */
+  onSave: (details: Details, entered: boolean) => Promise<unknown>
   close: () => void
 }) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState("")
+  const title = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!active) return
+    // A field cannot take focus until its opening animation has begun.
+    const timer = setTimeout(() => title.current?.focus(), 50)
+    return () => clearTimeout(timer)
+  }, [active])
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (pending) return
 
     const data = new FormData(event.currentTarget)
+    const entered = document.activeElement === title.current
     setPending(true)
     setError("")
 
     try {
-      await onSave({ title: String(data.get("title")), date: String(data.get("date")) })
+      await onSave({ title: String(data.get("title")), date: String(data.get("date")) }, entered)
       close()
     } catch (cause) {
       setError(errorMessage(cause, "Could not save the meeting. Try again."))
@@ -44,6 +57,7 @@ export default function MeetingForm({
           <label className="grid gap-2 text-sm">
             Title
             <input
+              ref={title}
               className={inputClass}
               name="title"
               defaultValue={meeting?.title}

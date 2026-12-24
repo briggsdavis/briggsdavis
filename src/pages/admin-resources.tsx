@@ -169,7 +169,7 @@ export default function AdminResources() {
       </div>
 
       <Collapse open={creating}>
-        <div className="admin-card mb-4 py-0">
+        <div className="admin-card mb-6 py-0">
           <ResourceForm
             key={formKey}
             close={() => {
@@ -201,7 +201,7 @@ export default function AdminResources() {
           type="button"
           onClick={() => loadMore(20)}
           disabled={status === "LoadingMore"}
-          className={`${secondaryButton} mt-4`}
+          className={`${secondaryButton} mt-6`}
         >
           {status === "LoadingMore" ? "Loading…" : "Load more"}
         </button>

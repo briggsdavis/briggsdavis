@@ -1,4 +1,6 @@
-import { useState } from "react"
+import type { LucideIcon } from "lucide-react"
+import { useState, type ReactNode } from "react"
+import CardTitle from "@/components/analytics/card-title"
 import { quietButton } from "@/lib/button-class"
 
 export type Column<Row> = { label: string; value: (row: Row) => string }
@@ -7,6 +9,7 @@ const initialRows = 7
 
 /** A table whose rows carry a bar, so it reads as a ranked bar chart. */
 export default function BarTable<Row extends { name: string }>({
+  Icon,
   title,
   description,
   nameLabel,
@@ -14,8 +17,10 @@ export default function BarTable<Row extends { name: string }>({
   size,
   columns,
   format = (name) => name,
+  icon,
   empty = "Nothing counted yet.",
 }: {
+  Icon: LucideIcon
   title: string
   description?: string
   nameLabel: string
@@ -24,6 +29,8 @@ export default function BarTable<Row extends { name: string }>({
   size: (row: Row) => number
   columns: Column<Row>[]
   format?: (name: string) => string
+  /** Shown before the name. */
+  icon?: (name: string) => ReactNode
   empty?: string
 }) {
   const [all, setAll] = useState(false)
@@ -32,8 +39,7 @@ export default function BarTable<Row extends { name: string }>({
 
   return (
     <section className="admin-card">
-      <h2 className="text-lg font-medium tracking-tight">{title}</h2>
-      {description ? <p className="mt-0.5 text-sm text-muted-foreground">{description}</p> : null}
+      <CardTitle Icon={Icon} title={title} description={description} />
 
       {rows.length === 0 ? (
         <p className="mt-4 border-t border-border/40 py-6 text-sm text-muted-foreground">{empty}</p>
@@ -59,8 +65,11 @@ export default function BarTable<Row extends { name: string }>({
             {shown.map((row, index) => (
               <tr key={row.name} className="group">
                 <th scope="row" className="py-2.5 pr-3 text-left font-normal">
-                  <span className="block truncate" title={format(row.name)}>
-                    {format(row.name)}
+                  <span className="flex items-center gap-2">
+                    {icon ? <span className="shrink-0">{icon(row.name)}</span> : null}
+                    <span className="truncate" title={format(row.name)}>
+                      {format(row.name)}
+                    </span>
                   </span>
                   <span
                     aria-hidden="true"

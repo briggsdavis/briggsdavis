@@ -8,12 +8,15 @@ export default function SortableList<Item>({
   getId,
   getTitle,
   onMove,
+  joined = false,
   children,
 }: {
   items: Item[]
   getId: (item: Item) => string
   getTitle: (item: Item) => string
   onMove: (item: Item, to: number) => void
+  /** Whether items share a card, with lines between them, instead of having one each. */
+  joined?: boolean
   children: (item: Item) => ReactNode
 }) {
   const [dragged, setDragged] = useState<string>()
@@ -26,7 +29,7 @@ export default function SortableList<Item>({
   }
 
   return (
-    <ul className="grid grid-cols-1 gap-4">
+    <ul className={`grid grid-cols-1 ${joined ? "divide-y divide-border/40" : "gap-6"}`}>
       {items.map((item, index) => {
         const id = getId(item)
         const title = getTitle(item)
@@ -48,7 +51,7 @@ export default function SortableList<Item>({
               if (index !== draggedIndex) onMove(items[draggedIndex], index)
               endDrag()
             }}
-            className={`admin-card flex animate-admin-enter items-start gap-1 py-5 transition duration-200 sm:gap-2 ${id === dragged ? "opacity-40" : ""} ${targeted ? (index > draggedIndex ? "shadow-[inset_0_-2px_0_black]" : "shadow-[inset_0_2px_0_black]") : ""}`}
+            className={`${joined ? "" : "admin-card"} flex animate-admin-enter items-start gap-1 py-5 transition duration-200 sm:gap-2 ${id === dragged ? "opacity-40" : ""} ${targeted ? (index > draggedIndex ? "shadow-[inset_0_-2px_0_black]" : "shadow-[inset_0_2px_0_black]") : ""}`}
           >
             <span
               draggable

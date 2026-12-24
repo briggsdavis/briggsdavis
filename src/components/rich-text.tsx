@@ -15,6 +15,7 @@ import {
   Undo2,
   type LucideIcon,
 } from "lucide-react"
+import { useImperativeHandle, type Ref } from "react"
 import { iconButton } from "@/lib/button-class"
 
 const extensions = [
@@ -32,7 +33,23 @@ function parse(content: string) {
   }
 }
 
-export function RichText({ content }: { content: string }) {
+/** Drops empty lines from the end, such as the one left by Enter after a list. */
+export function trimText(content: string) {
+  const doc = parse(content)
+  const lines = [...(doc.content ?? [])]
+  while (lines.length > 1 && lines.at(-1).type === "paragraph" && !lines.at(-1).content?.length)
+    lines.pop()
+  return JSON.stringify({ ...doc, content: lines })
+}
+
+export function RichText({
+  content,
+  onEdit,
+}: {
+  content: string
+  /** Called with the clicked place in the text. Clicking a link or selecting text does not count. */
+  onEdit: (caret: number) => void
+}) {
   // The dependency rebuilds the text after an edit.
   const editor = useEditor(
     {
@@ -43,7 +60,21 @@ export function RichText({ content }: { content: string }) {
     },
     [content],
   )
-  return <EditorContent editor={editor} />
+  return (
+    // The section's title is a button that does the same for keyboards.
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
+    <div
+      onClick={(event) => {
+        if (event.target instanceof Element && event.target.closest("a")) return
+        if (window.getSelection()?.isCollapsed === false) return
+        const place = editor.view.posAtCoords({ left: event.clientX, top: event.clientY })
+        onEdit(place?.pos ?? editor.state.doc.content.size)
+      }}
+      className="cursor-text"
+    >
+      <EditorContent editor={editor} />
+    </div>
+  )
 }
 
 type Tool = {
@@ -197,19 +228,33 @@ function Toolbar({ editor }: { editor: Editor }) {
   )
 }
 
+// Lists, headings and code need Enter for themselves. Touch keyboards have no Shift + Enter.
+const enterAddsLine = (editor: Editor) =>
+  ["listItem", "heading", "codeBlock"].some((name) => editor.isActive(name)) ||
+  window.matchMedia("(pointer: coarse)").matches
+
 /** Formatting survives pasting from other apps, as far as the toolbar covers it. */
 export function RichTextEditor({
   label,
   content,
+  caret,
   onChange,
+  onEnter,
+  ref,
 }: {
   label: string
   content: string
+  /** Where to start typing. Left out, the text is not focused. */
+  caret?: number
   onChange: (content: string) => void
+  /** Called for Enter in plain text, where Shift + Enter starts a new paragraph instead. */
+  onEnter: () => void
+  ref?: Ref<{ focus: () => void }>
 }) {
-  const editor = useEditor({
+  const editor: Editor = useEditor({
     extensions,
     content: parse(content),
+    autofocus: caret ?? false,
     editorProps: {
       attributes: {
         class: "rich-text min-h-48 px-4 py-3.5 outline-none",
@@ -217,9 +262,32 @@ export function RichTextEditor({
         "aria-multiline": "true",
         "aria-label": label,
       },
+      handleKeyDown: (_view, event) => {
+        if (event.key !== "Enter" || event.isComposing) return false
+        if (event.metaKey || event.ctrlKey || event.altKey || enterAddsLine(editor)) return false
+        if (event.shiftKey)
+          return editor.commands.first(({ commands }) => [
+            () => commands.createParagraphNear(),
+            () => commands.liftEmptyBlock(),
+            () => commands.splitBlock(),
+          ])
+        onEnter()
+        return true
+      },
     },
     onUpdate: ({ editor: current }) => onChange(JSON.stringify(current.getJSON())),
   })
+  useImperativeHandle(
+    ref,
+    () => ({
+      focus: () => {
+        editor.commands.setTextSelection(editor.state.doc.content.size)
+        // The editor's own focus command waits a frame, which loses fast typing.
+        editor.view.focus()
+      },
+    }),
+    [editor],
+  )
 
   return (
     <div className="rounded-xl border border-border/60 bg-card/40 transition-colors focus-within:border-foreground focus-within:bg-white">

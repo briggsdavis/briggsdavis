@@ -84,7 +84,7 @@ export default function AdminProjects() {
           type="button"
           onClick={() => loadMore(20)}
           disabled={status === "LoadingMore"}
-          className={`${secondaryButton} mt-4`}
+          className={`${secondaryButton} mt-6`}
         >
           {status === "LoadingMore" ? "Loading…" : "Load more"}
         </button>

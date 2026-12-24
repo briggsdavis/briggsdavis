@@ -29,6 +29,7 @@ function Meeting({ meeting, words }: { meeting: Doc<"meetings">; words: string[]
   if (editing)
     return (
       <MeetingForm
+        active
         meeting={meeting}
         onSave={(details) => update({ id, ...details })}
         close={() => setEditing(false)}
@@ -126,9 +127,10 @@ export default function AdminMeetings() {
       </div>
 
       <Collapse open={creating}>
-        <div className="admin-card mb-4 py-0">
+        <div className="admin-card mb-6 py-0">
           <MeetingForm
             key={formKey}
+            active={creating}
             onSave={async (details) => navigate(routes.adminMeeting(await create(details)))}
             close={() => {
               setCreating(false)
@@ -139,7 +141,7 @@ export default function AdminMeetings() {
       </Collapse>
 
       {meetings?.length ? (
-        <search className="admin-card mb-4 flex flex-wrap items-end gap-4 py-4">
+        <search className="admin-card mb-6 flex flex-wrap items-end gap-4 py-4">
           <label className="relative min-w-0 flex-1 basis-64">
             <span className="sr-only">Search meeting and section titles</span>
             <Search

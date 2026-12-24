@@ -120,7 +120,12 @@ export default function AdminSidebar({
           </Collapse>
         </div>
 
-        <Item to={routes.adminInquiries} label="Inquiries" Icon={Inbox} onClick={closeMenu} />
+        <Item
+          to={routes.adminMeetings}
+          label="Meeting notes"
+          Icon={NotebookPen}
+          onClick={closeMenu}
+        />
 
         <div>
           <div className="flex items-center gap-1">
@@ -179,13 +184,8 @@ export default function AdminSidebar({
           </Collapse>
         </div>
 
-        <Item
-          to={routes.adminMeetings}
-          label="Meeting notes"
-          Icon={NotebookPen}
-          onClick={closeMenu}
-        />
         <Item to={routes.adminResources} label="Resources" Icon={Library} onClick={closeMenu} />
+        <Item to={routes.adminInquiries} label="Inquiries" Icon={Inbox} onClick={closeMenu} />
       </nav>
 
       <div className="mt-auto grid grid-cols-1 gap-1 border-t border-border/60 pt-3">

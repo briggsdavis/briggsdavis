@@ -99,7 +99,7 @@ function ProjectView({ project }: { project: OngoingProject }) {
     <section>
       <title>{`${project.title} | Briggs Davis`}</title>
 
-      <div className="admin-card mb-4">
+      <div className="admin-card mb-6">
         {editing ? (
           <DetailsForm project={project} close={() => setEditing(false)} />
         ) : (

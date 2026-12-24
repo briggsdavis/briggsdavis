@@ -1,4 +1,6 @@
+import { CalendarClock } from "lucide-react"
 import { useState } from "react"
+import CardTitle from "@/components/analytics/card-title"
 import { busyHours, formatCount, type Day } from "@/lib/analytics"
 
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -15,12 +17,15 @@ export default function BusyHours({ days }: { days: Day[] }) {
 
   return (
     <section className="admin-card">
-      <h2 className="text-lg font-medium tracking-tight">When people visit</h2>
-      <p className="mt-0.5 text-sm text-muted-foreground">
-        {max === 0
-          ? "Page views by weekday and hour, in your time zone."
-          : `${active ? "" : "Busiest: "}${weekdays[weekday]} at ${hourLabel(hour)}, ${views(grid[weekday][hour])}. In your time zone.`}
-      </p>
+      <CardTitle
+        Icon={CalendarClock}
+        title="When people visit"
+        description={
+          max === 0
+            ? "Page views by weekday and hour, in your time zone."
+            : `${active ? "" : "Busiest: "}${weekdays[weekday]} at ${hourLabel(hour)}, ${views(grid[weekday][hour])}. In your time zone.`
+        }
+      />
 
       <table
         className="mt-4 w-full table-fixed border-separate border-spacing-0.5 text-xs"

@@ -2,7 +2,7 @@ import { v, type Infer } from "convex/values"
 import type { Doc } from "./_generated/dataModel"
 import { mutation, query, type MutationCtx } from "./_generated/server"
 import { requireAdmin } from "./model/admin"
-import { classifySource, describeClient, isBot } from "./model/visits"
+import { classifySource, describeClient, isBot, isPublicPath } from "./model/visits"
 
 const maxViews = 200
 const maxSamples = 2000
@@ -147,6 +147,7 @@ export const record = mutation({
     }
 
     if (!item.path.startsWith("/") || item.path.length > 200) return null
+    if (!isPublicPath(item.path)) return null
     const view = { id: item.id, path: item.path, at: now }
 
     if (visit && now - visit.lastSeenAt < visitGap) {

@@ -59,7 +59,7 @@ export default function AdminOngoingNew() {
       <form onSubmit={save} aria-busy={pending}>
         <fieldset
           disabled={pending}
-          className="grid min-w-0 gap-4 disabled:opacity-60 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+          className="grid min-w-0 gap-6 disabled:opacity-60 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
         >
           <div className="admin-card grid content-start gap-6">
             <label className="grid gap-2 text-sm">

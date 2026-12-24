@@ -109,7 +109,7 @@ export default function StepEditor({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4">
+    <div className="grid grid-cols-1 gap-6">
       {phases.map((phase, phaseIndex) => {
         const group = groups[phaseIndex]
         const open = !closed.includes(phase)

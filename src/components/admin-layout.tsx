@@ -54,7 +54,7 @@ export default function AdminLayout() {
         Skip to content
       </a>
 
-      <div className="flex flex-col gap-4 p-3 md:flex-row md:items-start md:px-8 md:py-4 lg:px-12">
+      <div className="flex flex-col gap-6 p-3 md:flex-row md:items-start md:px-8 md:py-4 lg:px-12">
         <header className="admin-card sticky top-3 z-40 flex items-center justify-between p-3 pl-4 md:hidden">
           <StudioLogo />
           <button
@@ -80,11 +80,7 @@ export default function AdminLayout() {
           loggingOut={pending}
         />
 
-        <main
-          id="admin-content"
-          tabIndex={-1}
-          className="w-full min-w-0 flex-1 py-1 outline-none md:py-2"
-        >
+        <main id="admin-content" tabIndex={-1} className="w-full min-w-0 flex-1 outline-none">
           {error ? (
             <p role="alert" className="mb-8 text-sm text-red-800">
               {error}

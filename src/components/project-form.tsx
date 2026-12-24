@@ -129,7 +129,7 @@ export default function ProjectForm({
       </h1>
 
       <form onSubmit={save} aria-busy={pending}>
-        <fieldset disabled={pending} className="grid gap-4 disabled:opacity-60">
+        <fieldset disabled={pending} className="grid gap-6 disabled:opacity-60">
           <div className="admin-card grid gap-6 sm:grid-cols-2">
             <label className="grid gap-2 text-sm">
               Title

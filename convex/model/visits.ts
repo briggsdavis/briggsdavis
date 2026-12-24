@@ -104,8 +104,15 @@ export function classifySource(
   return { channel: "Direct or unknown", source: "Direct or unknown" }
 }
 
+/** Whether a page belongs to the public site. The studio and its login pages never count. */
+export const isPublicPath = (path: string) => !/^\/(admin|login|signup)(\/|$)/i.test(path)
+
 export const isBot = (userAgent: string) =>
   userAgent.length < 20 ||
+  // Chrome on an iPhone calls itself CriOS. Only a computer posing as one says Chrome.
+  (/iPhone|iPod/.test(userAgent) && /Chrom(e|ium)\//.test(userAgent)) ||
+  // The phone that Google's speed test poses as.
+  userAgent.includes("moto g power (2022)) AppleWebKit") ||
   /bot\b|bot[/;]|crawl|spider|slurp|headless|lighthouse|pagespeed|gtmetrix|pingdom|uptime|monitor|preview|facebookexternalhit|embedly|curl|wget|python|java\/|go-http|axios|node-fetch|undici|okhttp|phantom|selenium|puppeteer|playwright|scrap|archiver|validator/i.test(
     userAgent,
   )

@@ -21,7 +21,7 @@ export default function AdminInquiries() {
         </h1>
       </div>
 
-      <fieldset className="mb-4 flex gap-2">
+      <fieldset className="mb-6 flex gap-2">
         <legend className="sr-only">Inquiry status</legend>
         {[false, true].map((value) => (
           <button
@@ -59,7 +59,7 @@ export default function AdminInquiries() {
           type="button"
           onClick={() => loadMore(20)}
           disabled={status === "LoadingMore"}
-          className={`${secondaryButton} mt-4`}
+          className={`${secondaryButton} mt-6`}
         >
           {status === "LoadingMore" ? "Loading…" : "Load more"}
         </button>

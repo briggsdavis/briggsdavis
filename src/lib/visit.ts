@@ -1,4 +1,4 @@
-import { routes } from "@/app/routes"
+import { isPublicPath } from "../../convex/model/visits"
 
 export const visitPath = "/api/visit"
 
@@ -18,12 +18,6 @@ type VisitEvent =
   | { type: "leave"; id: string; seconds: number; scroll: number }
   | { type: "vitals"; id: string; vitals: Vitals }
   | { type: "inquiry"; id: string }
-
-const isPublic = (path: string) =>
-  path !== routes.login &&
-  path !== routes.signup &&
-  path !== routes.admin &&
-  !path.startsWith(`${routes.admin}/`)
 
 function send(event: VisitEvent) {
   const body = JSON.stringify(event)
@@ -92,7 +86,7 @@ export function startView(path: string) {
   const first = !arrived
   const from = first ? arrival() : {}
   arrived = true
-  if (!isPublic(path)) return undefined
+  if (!isPublicPath(path)) return undefined
 
   const id = crypto.randomUUID()
   let visibleSince = document.visibilityState === "visible" ? performance.now() : undefined

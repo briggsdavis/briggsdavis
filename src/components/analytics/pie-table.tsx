@@ -1,5 +1,7 @@
-import { useId, useState } from "react"
+import type { LucideIcon } from "lucide-react"
+import { useId, useState, type ReactNode } from "react"
 import type { Column } from "@/components/analytics/bar-table"
+import CardTitle from "@/components/analytics/card-title"
 import { formatCount, formatPercent } from "@/lib/analytics"
 import { quietButton } from "@/lib/button-class"
 
@@ -12,15 +14,16 @@ const point = (share: number) => {
   return `${100 + 98 * Math.cos(angle)},${100 + 98 * Math.sin(angle)}`
 }
 
-function Name({ color, children }: { color: string; children: string }) {
+function Name({ color, icon, children }: { color: string; icon?: ReactNode; children: string }) {
   return (
-    <span className="flex items-center gap-2">
+    <span className="flex items-center gap-1.5">
       <span
         aria-hidden="true"
         className="size-2.5 shrink-0 rounded-xs"
         style={{ background: color }}
       />
-      <span className="truncate" title={children}>
+      {icon ? <span className="shrink-0">{icon}</span> : null}
+      <span className="line-clamp-2 min-w-0 wrap-anywhere" title={children}>
         {children}
       </span>
     </span>
@@ -29,13 +32,16 @@ function Name({ color, children }: { color: string; children: string }) {
 
 /** Shares of page views as a donut, with a table that names every slice. */
 export default function PieTable<Row extends { name: string; views: number }>({
+  Icon,
   title,
   description,
   nameLabel,
   rows,
   columns,
   format = (name) => name,
+  icon,
 }: {
+  Icon: LucideIcon
   title: string
   description: string
   nameLabel: string
@@ -44,6 +50,8 @@ export default function PieTable<Row extends { name: string; views: number }>({
   /** The first one shows the views. */
   columns: Column<Row>[]
   format?: (name: string) => string
+  /** Shown before the name. */
+  icon?: (name: string) => ReactNode
 }) {
   const mask = useId()
   const [all, setAll] = useState(false)
@@ -65,8 +73,7 @@ export default function PieTable<Row extends { name: string; views: number }>({
 
   return (
     <section className="admin-card">
-      <h2 className="text-lg font-medium tracking-tight">{title}</h2>
-      <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
+      <CardTitle Icon={Icon} title={title} description={description} />
 
       {total === 0 ? (
         <p className="mt-4 border-t border-border/40 py-6 text-sm text-muted-foreground">
@@ -183,8 +190,10 @@ export default function PieTable<Row extends { name: string; views: number }>({
                       onPointerEnter={() => setActive(sliceOf(index))}
                       className={`transition-colors duration-200 ${active === sliceOf(index) ? "bg-secondary" : ""}`}
                     >
-                      <th scope="row" className="py-1.5 pr-2 text-left font-normal">
-                        <Name color={colorOf(index)}>{format(row.name)}</Name>
+                      <th scope="row" className="py-1.5 text-left font-normal">
+                        <Name color={colorOf(index)} icon={icon?.(row.name)}>
+                          {format(row.name)}
+                        </Name>
                       </th>
                       <td className="py-1.5 pl-2 text-right font-medium tabular-nums">
                         {formatPercent(row.views / total)}
@@ -204,7 +213,7 @@ export default function PieTable<Row extends { name: string; views: number }>({
                       onPointerEnter={() => setActive(named)}
                       className={`transition-colors duration-200 ${active === named ? "bg-secondary" : ""}`}
                     >
-                      <th scope="row" className="py-1.5 pr-2 text-left font-normal">
+                      <th scope="row" className="py-1.5 text-left font-normal">
                         <Name color={otherColor}>All others</Name>
                       </th>
                       <td className="py-1.5 pl-2 text-right font-medium tabular-nums">
