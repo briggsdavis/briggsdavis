@@ -34,7 +34,6 @@ import Stat from "@/components/analytics/stat"
 import TrendChart from "@/components/analytics/trend-chart"
 import {
   formatCount,
-  formatDay,
   formatDecimal,
   formatDuration,
   formatPercent,
@@ -330,10 +329,7 @@ export default function AdminAnalytics() {
                   className={`size-2 rounded-full ${overview.active ? "animate-pulse bg-emerald-500" : "bg-muted"}`}
                 />
                 {overview.active === 1 ? "1 visitor" : `${formatCount(overview.active)} visitors`}{" "}
-                in the last 5 minutes.{" "}
-                {overview.firstDay
-                  ? `Counting since ${formatDay(overview.firstDay)}.`
-                  : "Counting starts with the next visit."}
+                in the last 5 minutes.
               </>
             ) : null}
           </p>
@@ -355,12 +351,6 @@ export default function AdminAnalytics() {
           className={`transition-opacity duration-300 ${loading ? "opacity-50" : ""}`}
         >
           {/* A new key per period replays the entrance animations. */}
-          {overview.firstDay && shown.days[0].day < overview.firstDay ? (
-            <p className="admin-card mb-6 text-sm">
-              Counting began on {formatDay(overview.firstDay)}. Visits before that were never
-              recorded, so this period only shows what came after.
-            </p>
-          ) : null}
           <div key={shown.range} className="animate-admin-enter">
             <Dashboard data={shown} firstDay={overview.firstDay} />
           </div>

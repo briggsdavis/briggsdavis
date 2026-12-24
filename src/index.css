@@ -188,6 +188,12 @@
     overflow-y: scroll;
   }
 
+  /* The page stays put behind an open window. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+    padding-right: var(--scrollbar-gap, 0);
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
   }
