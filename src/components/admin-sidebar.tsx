@@ -23,6 +23,7 @@ export default function AdminSidebar({
   const sorted = projects?.toSorted(
     (a, b) => Number(a.status === "pipeline") - Number(b.status === "pipeline"),
   )
+  const [contentOpen, setContentOpen] = useState(pathname.startsWith(routes.adminProjects))
   const [expanded, setExpanded] = useState(pathname.startsWith(routes.adminOngoing))
 
   return (
@@ -31,14 +32,36 @@ export default function AdminSidebar({
       className={`${menuOpen ? "block" : "hidden"} border-b border-border/40 p-3 md:sticky md:top-16 md:block md:h-[calc(100svh-4rem)] md:w-60 md:shrink-0 md:overflow-y-auto md:border-r md:border-b-0`}
     >
       <nav aria-label="Admin" className="grid grid-cols-1 gap-1">
-        <NavLink
-          to={routes.admin}
-          end={!pathname.startsWith(`${routes.admin}/projects/`)}
-          onClick={closeMenu}
-          className={linkClass}
-        >
-          Projects
+        <NavLink to={routes.admin} end onClick={closeMenu} className={linkClass}>
+          Analytics
         </NavLink>
+
+        <div>
+          <button
+            type="button"
+            onClick={() => setContentOpen((open) => !open)}
+            aria-expanded={contentOpen}
+            aria-controls="admin-content-links"
+            className={`${linkClass({ isActive: false })} w-full cursor-pointer justify-between pr-3 text-left`}
+          >
+            Website content
+            <ChevronDown
+              aria-hidden="true"
+              className={`size-4 transition-transform duration-300 motion-reduce:transition-none ${contentOpen ? "rotate-180" : ""}`}
+            />
+          </button>
+
+          <Collapse id="admin-content-links" open={contentOpen}>
+            <ul className="mt-1 ml-4 border-l border-border/40 pl-2">
+              <li className="flex">
+                <NavLink to={routes.adminProjects} onClick={closeMenu} className={linkClass}>
+                  Projects
+                </NavLink>
+              </li>
+            </ul>
+          </Collapse>
+        </div>
+
         <NavLink to={routes.adminInquiries} onClick={closeMenu} className={linkClass}>
           Inquiries
         </NavLink>
@@ -101,6 +124,9 @@ export default function AdminSidebar({
           </Collapse>
         </div>
 
+        <NavLink to={routes.adminMeetings} onClick={closeMenu} className={linkClass}>
+          Meeting notes
+        </NavLink>
         <NavLink to={routes.adminResources} onClick={closeMenu} className={linkClass}>
           Resources
         </NavLink>

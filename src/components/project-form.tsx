@@ -98,7 +98,7 @@ export default function ProjectForm({
         await create(fields)
       }
 
-      navigate(routes.admin, {
+      navigate(routes.adminProjects, {
         replace: true,
         state: { notice: project ? "Changes saved." : "Project created." },
       })
@@ -119,7 +119,7 @@ export default function ProjectForm({
       {pending ? (
         <span className="text-sm text-muted-foreground">Projects</span>
       ) : (
-        <Link className={`${quietButton} -ml-4`} to={routes.admin}>
+        <Link className={`${quietButton} -ml-4`} to={routes.adminProjects}>
           Projects
         </Link>
       )}
@@ -272,7 +272,7 @@ export default function ProjectForm({
             </button>
 
             {!pending ? (
-              <Link className={quietButton} to={routes.admin}>
+              <Link className={quietButton} to={routes.adminProjects}>
                 Cancel
               </Link>
             ) : null}

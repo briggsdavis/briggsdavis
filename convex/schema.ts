@@ -53,4 +53,62 @@ export default defineSchema({
     title: v.string(),
     content: v.string(),
   }),
+  meetings: defineTable({
+    title: v.string(),
+    // A calendar date, YYYY-MM-DD.
+    date: v.string(),
+    // Position in the list, lowest first. Values are not consecutive.
+    rank: v.number(),
+    // Capped at maxSections. The text lives in meetingSections, so listing meetings stays light.
+    sections: v.array(v.object({ id: v.id("meetingSections"), title: v.string() })),
+  }).index("by_rank", ["rank"]),
+  meetingSections: defineTable({
+    meeting: v.id("meetings"),
+    // A Tiptap document as JSON.
+    content: v.string(),
+  }),
+  // One visit to the public site. Contains nothing that identifies a person.
+  visits: defineTable({
+    // A hash that cannot be linked across days. See visitorHash.
+    visitor: v.string(),
+    // The UTC day it started, YYYY-MM-DD.
+    day: v.string(),
+    lastSeenAt: v.number(),
+    channel: v.string(),
+    source: v.string(),
+    referrer: v.optional(v.string()),
+    medium: v.optional(v.string()),
+    campaign: v.optional(v.string()),
+    country: v.optional(v.string()),
+    device: v.string(),
+    browser: v.string(),
+    system: v.string(),
+    inquired: v.boolean(),
+    // Capped at maxViews.
+    views: v.array(
+      v.object({
+        id: v.string(),
+        path: v.string(),
+        at: v.number(),
+        // Time the page was visible, and the furthest point reached from 0 to 1.
+        // Missing until the visitor leaves the page.
+        seconds: v.optional(v.number()),
+        scroll: v.optional(v.number()),
+        vitals: v.optional(
+          v.object({
+            lcp: v.optional(v.number()),
+            inp: v.optional(v.number()),
+            cls: v.optional(v.number()),
+            fcp: v.optional(v.number()),
+            ttfb: v.optional(v.number()),
+          }),
+        ),
+      }),
+    ),
+  })
+    .index("by_day", ["day"])
+    .index("by_visitor", ["visitor", "lastSeenAt"])
+    .index("by_lastSeenAt", ["lastSeenAt"]),
+  // Random values mixed into visitor hashes. Only today's and yesterday's are kept.
+  visitSalts: defineTable({ day: v.string(), salt: v.string() }).index("by_day", ["day"]),
 })

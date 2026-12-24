@@ -10,12 +10,15 @@ export const routes = {
   login: "/login",
   signup: "/signup",
   admin: "/admin",
+  adminProjects: "/admin/projects",
   adminInquiries: "/admin/inquiries",
   adminNewProject: "/admin/projects/new",
   adminEditProject: (slug: string) => `/admin/projects/${slug}/edit`,
   adminOngoing: "/admin/ongoing",
   adminNewOngoing: "/admin/ongoing/new",
   adminOngoingProject: (id: string) => `/admin/ongoing/${id}`,
+  adminMeetings: "/admin/meetings",
+  adminMeeting: (id: string) => `/admin/meetings/${id}`,
   adminResources: "/admin/resources",
 } as const
 

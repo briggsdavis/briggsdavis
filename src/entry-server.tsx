@@ -13,6 +13,8 @@ import {
   projectsPageSize,
   type Preloaded,
 } from "@/lib/public-query"
+import { visitPath } from "@/lib/visit"
+import { recordVisit, type NetlifyContext } from "@/record-visit"
 import { api } from "../convex/_generated/api"
 import template from "../dist/index.html?raw"
 
@@ -160,7 +162,9 @@ const isPrivate = (pathname: string) =>
   pathname === routes.admin ||
   pathname.startsWith(`${routes.admin}/`)
 
-async function respond(request: Request) {
+async function respond(request: Request, context?: NetlifyContext) {
+  if (request.method === "POST" && new URL(request.url).pathname === visitPath)
+    return await recordVisit(queries, request, context)
   if (request.method !== "GET" && request.method !== "HEAD")
     return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } })
 
@@ -199,7 +203,7 @@ async function respond(request: Request) {
   }
 }
 
-export default async function handler(request: Request) {
-  const response = await respond(request)
+export default async function handler(request: Request, context?: NetlifyContext) {
+  const response = await respond(request, context)
   return request.method === "HEAD" ? new Response(null, response) : response
 }

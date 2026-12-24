@@ -2,6 +2,7 @@ import { useMutation } from "convex/react"
 import { ConvexError } from "convex/values"
 import { ChevronDown } from "lucide-react"
 import { useEffect, useRef, useState, type FormEvent } from "react"
+import { reportInquiry } from "@/lib/visit"
 import { api } from "../../convex/_generated/api"
 import type { Doc } from "../../convex/_generated/dataModel"
 
@@ -70,6 +71,7 @@ export default function InquiryForm() {
         type,
         idea: String(data.get("idea")),
       })
+      reportInquiry()
       form.reset()
       const idea = form.elements.namedItem("idea")
       if (idea instanceof HTMLTextAreaElement) idea.style.height = "auto"

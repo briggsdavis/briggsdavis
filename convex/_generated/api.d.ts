@@ -8,11 +8,14 @@
  * @module
  */
 
+import type * as analytics from "../analytics.js";
 import type * as auth from "../auth.js";
 import type * as http from "../http.js";
 import type * as inquiries from "../inquiries.js";
+import type * as meetings from "../meetings.js";
 import type * as model_admin from "../model/admin.js";
 import type * as model_steps from "../model/steps.js";
+import type * as model_visits from "../model/visits.js";
 import type * as ongoing from "../ongoing.js";
 import type * as projects from "../projects.js";
 import type * as resources from "../resources.js";
@@ -24,11 +27,14 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  analytics: typeof analytics;
   auth: typeof auth;
   http: typeof http;
   inquiries: typeof inquiries;
+  meetings: typeof meetings;
   "model/admin": typeof model_admin;
   "model/steps": typeof model_steps;
+  "model/visits": typeof model_visits;
   ongoing: typeof ongoing;
   projects: typeof projects;
   resources: typeof resources;

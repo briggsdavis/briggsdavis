@@ -31,7 +31,11 @@ export const appRoutes: RouteObject[] = [
         path: routes.admin,
         lazy: lazyComponent(() => import("@/components/admin-layout")),
         children: [
-          { index: true, lazy: lazyComponent(() => import("@/pages/admin-projects")) },
+          { index: true, lazy: lazyComponent(() => import("@/pages/admin-analytics")) },
+          {
+            path: routes.adminProjects,
+            lazy: lazyComponent(() => import("@/pages/admin-projects")),
+          },
           {
             path: routes.adminNewProject,
             lazy: lazyComponent(() => import("@/pages/admin-project-editor")),
@@ -55,6 +59,14 @@ export const appRoutes: RouteObject[] = [
           {
             path: routes.adminOngoingProject(":id"),
             lazy: lazyComponent(() => import("@/pages/admin-ongoing-project")),
+          },
+          {
+            path: routes.adminMeetings,
+            lazy: lazyComponent(() => import("@/pages/admin-meetings")),
+          },
+          {
+            path: routes.adminMeeting(":id"),
+            lazy: lazyComponent(() => import("@/pages/admin-meeting")),
           },
           {
             path: routes.adminResources,
