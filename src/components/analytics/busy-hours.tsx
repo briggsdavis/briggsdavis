@@ -2,7 +2,7 @@ import { useState } from "react"
 import { busyHours, formatCount, type Day } from "@/lib/analytics"
 
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-const ramp = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
+const ramp = ["#f9dccb", "#f4bd9f", "#ee9c71", "#e5763f", "#c25a26", "#95421a", "#662c10"]
 const hourLabel = (hour: number) => `${hour % 12 || 12} ${hour < 12 ? "AM" : "PM"}`
 const views = (value: number) => `${formatCount(value)} page ${value === 1 ? "view" : "views"}`
 
@@ -14,9 +14,9 @@ export default function BusyHours({ days }: { days: Day[] }) {
   const hour = active?.hour ?? grid[weekday].indexOf(max)
 
   return (
-    <section className="min-w-0">
-      <h2 className="text-xl font-medium tracking-tight">When people visit</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
+    <section className="admin-card">
+      <h2 className="text-lg font-medium tracking-tight">When people visit</h2>
+      <p className="mt-0.5 text-sm text-muted-foreground">
         {max === 0
           ? "Page views by weekday and hour, in your time zone."
           : `${active ? "" : "Busiest: "}${weekdays[weekday]} at ${hourLabel(hour)}, ${views(grid[weekday][hour])}. In your time zone.`}

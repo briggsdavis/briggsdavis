@@ -26,7 +26,7 @@ export default function SortableList<Item>({
   }
 
   return (
-    <ul className="divide-y divide-border/40 border-y border-border/40">
+    <ul className="grid grid-cols-1 gap-4">
       {items.map((item, index) => {
         const id = getId(item)
         const title = getTitle(item)
@@ -48,7 +48,7 @@ export default function SortableList<Item>({
               if (index !== draggedIndex) onMove(items[draggedIndex], index)
               endDrag()
             }}
-            className={`flex animate-admin-enter items-start gap-1 py-5 transition duration-200 sm:gap-2 ${id === dragged ? "opacity-40" : ""} ${targeted ? (index > draggedIndex ? "shadow-[inset_0_-2px_0_black]" : "shadow-[inset_0_2px_0_black]") : ""}`}
+            className={`admin-card flex animate-admin-enter items-start gap-1 py-5 transition duration-200 sm:gap-2 ${id === dragged ? "opacity-40" : ""} ${targeted ? (index > draggedIndex ? "shadow-[inset_0_-2px_0_black]" : "shadow-[inset_0_2px_0_black]") : ""}`}
           >
             <span
               draggable

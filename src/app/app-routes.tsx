@@ -14,12 +14,15 @@ const lazyAuth = (flow: "signIn" | "signUp") => async () => {
   return { Component: () => <AuthPage flow={flow} /> }
 }
 
+/** Where the router keeps scroll positions, by location key. */
+export const scrollPositionsKey = "scroll-positions"
+
 const RouterRoot = () => (
   <>
     <Outlet />
     <PageTransition />
     <SmoothScroll />
-    <ScrollRestoration />
+    <ScrollRestoration storageKey={scrollPositionsKey} />
   </>
 )
 

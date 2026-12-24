@@ -18,10 +18,9 @@ export default function AdminProjects() {
     <section>
       <title>Projects | Briggs Davis</title>
 
-      <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+      <div className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-4 px-1">
         <div>
-          <h1 className="text-5xl font-semibold tracking-tight sm:text-6xl">Projects</h1>
-          <p className="mt-4 text-muted-foreground">The studio’s work.</p>
+          <h1 className="text-3xl font-semibold tracking-tight">Projects</h1>
         </div>
         <Link to={routes.adminNewProject} className={primaryButton}>
           New project
@@ -33,13 +32,13 @@ export default function AdminProjects() {
       ) : null}
 
       {status === "LoadingFirstPage" ? (
-        <output className="block border-t border-border/40 py-10 text-sm text-muted-foreground">
+        <output className="admin-card block text-sm text-muted-foreground">
           Loading projects...
         </output>
       ) : results.length === 0 ? (
-        <p className="border-t border-border/40 py-12 text-muted-foreground">No projects yet.</p>
+        <p className="admin-card text-muted-foreground">No projects yet.</p>
       ) : (
-        <ul className="animate-admin-enter divide-y divide-border/40 border-y border-border/40">
+        <ul className="admin-card animate-admin-enter divide-y divide-border/40 py-1">
           {results.map(({ _id, ...project }) => (
             <li key={_id} className="flex flex-wrap items-center gap-5 py-6 sm:gap-8">
               {project.coverUrl ? (
@@ -85,7 +84,7 @@ export default function AdminProjects() {
           type="button"
           onClick={() => loadMore(20)}
           disabled={status === "LoadingMore"}
-          className={`${secondaryButton} mt-8`}
+          className={`${secondaryButton} mt-4`}
         >
           {status === "LoadingMore" ? "Loading…" : "Load more"}
         </button>

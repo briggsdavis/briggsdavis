@@ -99,38 +99,40 @@ function ProjectView({ project }: { project: OngoingProject }) {
     <section>
       <title>{`${project.title} | Briggs Davis`}</title>
 
-      {editing ? (
-        <DetailsForm project={project} close={() => setEditing(false)} />
-      ) : (
-        <div className="flex animate-admin-enter flex-wrap items-end justify-between gap-6">
-          <div className="min-w-0">
-            <h1 className="text-4xl font-semibold tracking-tight wrap-anywhere sm:text-5xl">
-              {project.title}
-            </h1>
-            <p className="mt-3 text-muted-foreground">{summary(project)}</p>
+      <div className="admin-card mb-4">
+        {editing ? (
+          <DetailsForm project={project} close={() => setEditing(false)} />
+        ) : (
+          <div className="flex animate-admin-enter flex-wrap items-end justify-between gap-6">
+            <div className="min-w-0">
+              <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">
+                {project.title}
+              </h1>
+              <p className="mt-3 text-muted-foreground">{summary(project)}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <StatusSwitch
+                value={project.status}
+                label={`Status of ${project.title}`}
+                onChange={setStatus}
+              />
+              <button type="button" onClick={() => setEditing(true)} className={secondaryButton}>
+                Edit
+              </button>
+              <DeleteButton
+                title={project.title}
+                onDelete={async () => {
+                  await remove({ id: project._id })
+                  navigate(routes.adminOngoing, { replace: true })
+                }}
+              />
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <StatusSwitch
-              value={project.status}
-              label={`Status of ${project.title}`}
-              onChange={setStatus}
-            />
-            <button type="button" onClick={() => setEditing(true)} className={secondaryButton}>
-              Edit
-            </button>
-            <DeleteButton
-              title={project.title}
-              onDelete={async () => {
-                await remove({ id: project._id })
-                navigate(routes.adminOngoing, { replace: true })
-              }}
-            />
-          </div>
-        </div>
-      )}
+        )}
 
-      <div className="my-8">
-        <StepProgress steps={project.steps} label="Project completion" />
+        <div className="mt-6">
+          <StepProgress steps={project.steps} label="Project completion" />
+        </div>
       </div>
 
       {error ? (

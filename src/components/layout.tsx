@@ -15,6 +15,8 @@ const Layout = () => {
     () =>
       typeof window !== "undefined" &&
       location.pathname === routes.home &&
+      // Not over a page the visitor can already see.
+      !document.documentElement.classList.contains("server-shown") &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
       window.sessionStorage.getItem(HERO_INTRO_SESSION_KEY) !== "true",
   )

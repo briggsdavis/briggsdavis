@@ -56,6 +56,7 @@ export function Reveal<T extends ElementType = "div">({
   return (
     <Tag
       ref={ref}
+      data-entrance
       className={`opacity-0 ${visible ? "animate-fade-in-up" : ""} ${className}`.trim()}
       style={{ ...style, animationDelay: delay ? `${delay}ms` : undefined }}
       {...rest}

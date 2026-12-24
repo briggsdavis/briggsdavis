@@ -109,7 +109,7 @@ export default function StepEditor({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-8">
+    <div className="grid grid-cols-1 gap-4">
       {phases.map((phase, phaseIndex) => {
         const group = groups[phaseIndex]
         const open = !closed.includes(phase)
@@ -120,6 +120,7 @@ export default function StepEditor({
           // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
           <section
             key={phase}
+            className="admin-card pb-1"
             aria-labelledby={`phase-${phase}`}
             onDragOver={(event) => {
               if (!draggedStep) return

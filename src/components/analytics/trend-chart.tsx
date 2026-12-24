@@ -6,8 +6,8 @@ import { quietButton } from "@/lib/button-class"
 const height = 280
 const margin = { top: 12, right: 12, bottom: 28, left: 44 }
 const series = [
-  { key: "views", label: "Page views", color: "#257de0" },
-  { key: "visitors", label: "Visitors", color: "#f47230" },
+  { key: "views", label: "Page views", color: "#e5763f" },
+  { key: "visitors", label: "Visitors", color: "#257de0" },
 ] as const
 
 // The smallest of 1, 2, 5, 10, 20… that covers the data in at most four steps.
@@ -188,7 +188,7 @@ export default function TrendChart({ points }: { points: Point[] }) {
                     cy={y(current[key] ?? 0)}
                     r={5}
                     fill={color}
-                    stroke="white"
+                    stroke="hsl(var(--surface))"
                     strokeWidth={2}
                   />
                 ))}
@@ -217,7 +217,7 @@ export default function TrendChart({ points }: { points: Point[] }) {
       <Collapse id="trend-table" open={table}>
         <div className="mt-6 max-h-96 overflow-y-auto">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-background text-left text-muted-foreground">
+            <thead className="sticky top-0 bg-[hsl(var(--surface))] text-left text-muted-foreground">
               <tr>
                 <th className="py-2 font-normal">When</th>
                 {shown.map(({ key, label }) => (

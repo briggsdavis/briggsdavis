@@ -31,9 +31,9 @@ export default function BarTable<Row extends { name: string }>({
   const shown = all ? rows : rows.slice(0, initialRows)
 
   return (
-    <section className="min-w-0">
-      <h2 className="text-xl font-medium tracking-tight">{title}</h2>
-      {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+    <section className="admin-card">
+      <h2 className="text-lg font-medium tracking-tight">{title}</h2>
+      {description ? <p className="mt-0.5 text-sm text-muted-foreground">{description}</p> : null}
 
       {rows.length === 0 ? (
         <p className="mt-4 border-t border-border/40 py-6 text-sm text-muted-foreground">{empty}</p>
@@ -64,7 +64,7 @@ export default function BarTable<Row extends { name: string }>({
                   </span>
                   <span
                     aria-hidden="true"
-                    className="mt-1.5 block h-2 origin-left animate-chart-grow rounded-r bg-[#257de0] transition-colors duration-200 group-hover:bg-[#1b64be]"
+                    className="mt-1.5 block h-2 origin-left animate-chart-grow rounded-r bg-[#e5763f] transition-colors duration-200 group-hover:bg-[#c25a26]"
                     style={{
                       width: `${(size(row) / max) * 100}%`,
                       animationDelay: `${Math.min(index, initialRows) * 60}ms`,

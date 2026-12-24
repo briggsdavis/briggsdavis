@@ -1,6 +1,9 @@
 import { useState } from "react"
+import AnimatedNumber from "@/components/analytics/animated-number"
 import BarTable, { type Column } from "@/components/analytics/bar-table"
 import BusyHours from "@/components/analytics/busy-hours"
+import Change from "@/components/analytics/change"
+import PieTable from "@/components/analytics/pie-table"
 import SiteSpeed, { formatSeconds } from "@/components/analytics/site-speed"
 import Stat from "@/components/analytics/stat"
 import TrendChart from "@/components/analytics/trend-chart"
@@ -36,7 +39,7 @@ const inquiriesColumn: Column<Count> = {
   label: "Inquiries",
   value: ({ inquiries }) => formatCount(inquiries),
 }
-const sourceColumns = [viewsColumn, visitsColumn, inquiriesColumn]
+const sourceColumns = [viewsColumn, inquiriesColumn]
 const pageColumns: Column<PageCount>[] = [
   viewsColumn,
   {
@@ -53,89 +56,44 @@ const speedColumns: Column<{ name: string; value: number }>[] = [
 ]
 
 const byViews = ({ views }: Count | PageCount) => views
-const byVisits = ({ visits }: Count) => visits
 const byValue = ({ value }: { value: number }) => value
 
 const regions = new Intl.DisplayNames("en", { type: "region", fallback: "code" })
 const countryName = (code: string) => (code ? (regions.of(code) ?? code) : "Unknown")
 const pageName = (path: string) => (path === "/" ? "Home" : path)
 
-function Stats({ data, comparable }: { data: Analytics; comparable: boolean }) {
-  const { totals, previous, range } = data
-  // Part of today against all of yesterday would always look like a drop.
-  const compared = comparable && range > 1
-  const before = (pick: (totals: Totals) => number) => (compared ? pick(previous) : undefined)
-  const note = (value: string) => (comparable && range === 1 ? `${value} yesterday` : undefined)
-  const perVisit = (value: Totals) => ratio(value.views, value.visits)
-  const time = (value: Totals) => ratio(value.seconds, value.visits)
-  const bounce = (value: Totals) => ratio(value.bounces, value.visits)
-  const conversion = formatPercent(ratio(totals.inquiries, totals.visits))
-
-  return (
-    <dl className="grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-x-10 lg:grid-cols-4">
-      <Stat
-        label="Page views"
-        value={totals.views}
-        previous={before(({ views }) => views)}
-        format={formatCount}
-        note={note(formatCount(previous.views))}
-      />
-      <Stat
-        label="Visitors"
-        value={totals.visitors}
-        previous={before(({ visitors }) => visitors)}
-        format={formatCount}
-        note={note(formatCount(previous.visitors))}
-      />
-      <Stat
-        label="Visits"
-        value={totals.visits}
-        previous={before(({ visits }) => visits)}
-        format={formatCount}
-        note={note(formatCount(previous.visits))}
-      />
-      <Stat
-        label="Inquiries"
-        value={totals.inquiries}
-        previous={before(({ inquiries }) => inquiries)}
-        format={formatCount}
-        note={totals.visits ? `From ${conversion} of visits` : undefined}
-      />
-      <Stat
-        label="Pages per visit"
-        value={perVisit(totals)}
-        previous={before(perVisit)}
-        format={formatDecimal}
-        note={note(formatDecimal(perVisit(previous)))}
-      />
-      <Stat
-        label="Time per visit"
-        value={time(totals)}
-        previous={before(time)}
-        format={formatDuration}
-        note={note(formatDuration(time(previous)))}
-      />
-      <Stat
-        label="Left after one page"
-        value={bounce(totals)}
-        previous={before(bounce)}
-        format={formatPercent}
-        lowerIsBetter
-        note={note(formatPercent(bounce(previous)))}
-      />
-      <Stat
-        label="Visits per visitor"
-        value={ratio(totals.visits, totals.visitors)}
-        previous={before((value) => ratio(value.visits, value.visitors))}
-        format={formatDecimal}
-        note="Within one day"
-      />
-    </dl>
-  )
-}
-
 function Dashboard({ data, firstDay }: { data: Analytics; firstDay: string | null }) {
+  const { totals, previous, range } = data
   const comparable = firstDay !== null && firstDay <= data.previousFrom
+  // Part of today against all of yesterday would always look like a drop.
+  const before = (value: number) => (comparable && range > 1 ? value : undefined)
+  const yesterday = (value: number) =>
+    comparable && range === 1 ? `${formatCount(value)} yesterday` : undefined
+  const time = ratio(totals.seconds, totals.visits)
+  const timeBefore = before(ratio(previous.seconds, previous.visits))
+  const habits = [
+    {
+      label: "Pages per visit",
+      format: formatDecimal,
+      of: (t: Totals) => ratio(t.views, t.visits),
+    },
+    {
+      label: "Visits per visitor in a day",
+      format: formatDecimal,
+      of: (t: Totals) => ratio(t.visits, t.visitors),
+    },
+    {
+      label: "Left after one page",
+      format: formatPercent,
+      of: (t: Totals) => ratio(t.bounces, t.visits),
+      lowerIsBetter: true,
+    },
+    {
+      label: "Sent an inquiry",
+      format: formatPercent,
+      of: (t: Totals) => ratio(t.inquiries, t.visits),
+    },
+  ]
   const slowest = data.pages
     .flatMap(({ name, lcp }) => {
       const value = percentile75(lcp)
@@ -144,43 +102,100 @@ function Dashboard({ data, firstDay }: { data: Analytics; firstDay: string | nul
     .toSorted((a, b) => b.value - a.value)
 
   return (
-    <div className="grid grid-cols-1 gap-16">
-      <Stats data={data} comparable={comparable} />
+    <div className="grid grid-cols-1 gap-4">
+      <dl className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        {(
+          [
+            ["Page views", "views"],
+            ["Visitors", "visitors"],
+            ["Visits", "visits"],
+            ["Inquiries", "inquiries"],
+          ] as const
+        ).map(([label, key]) => (
+          <Stat
+            key={key}
+            label={label}
+            value={totals[key]}
+            previous={before(previous[key])}
+            format={formatCount}
+            note={yesterday(previous[key])}
+          />
+        ))}
+      </dl>
 
-      <section>
-        <h2 className="text-xl font-medium tracking-tight">Traffic</h2>
-        <TrendChart points={trend(data, firstDay)} />
-      </section>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <section className="admin-card xl:col-span-2">
+          <h2 className="text-lg font-medium tracking-tight">Traffic</h2>
+          <TrendChart points={trend(data, firstDay)} />
+        </section>
 
-      <div className="grid grid-cols-1 gap-x-16 gap-y-14 xl:grid-cols-2">
-        <BarTable
+        <section className="admin-card flex flex-col">
+          <h2 className="text-lg font-medium tracking-tight">Time per visit</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            How long people keep the site in view.
+          </p>
+          <p className="mt-6 text-5xl font-semibold tracking-tight">
+            <AnimatedNumber value={time} format={formatDuration} />
+          </p>
+          <p className="mt-2 flex min-h-5 items-center gap-1.5 text-sm text-muted-foreground">
+            {timeBefore ? (
+              <>
+                <Change value={time} previous={timeBefore} />
+                from {formatDuration(timeBefore)}
+              </>
+            ) : null}
+          </p>
+          <dl className="mt-auto divide-y divide-border/40 pt-6 text-sm">
+            {habits.map(({ label, format, of, lowerIsBetter }) => {
+              const value = of(totals)
+              const past = before(of(previous))
+              return (
+                <div key={label} className="flex items-center justify-between gap-4 py-3">
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="flex items-center gap-3 font-medium">
+                    {past ? (
+                      <span className="font-normal text-muted-foreground">
+                        <Change value={value} previous={past} lowerIsBetter={lowerIsBetter} />
+                      </span>
+                    ) : null}
+                    {format(value)}
+                  </dd>
+                </div>
+              )
+            })}
+          </dl>
+        </section>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <PieTable
           title="How people find you"
+          description="Share of page views by channel."
           nameLabel="Channel"
           rows={data.channels}
-          size={byViews}
           columns={sourceColumns}
         />
-        <BarTable
+        <PieTable
           title="Sources"
+          description="Share of page views by the exact site or app."
           nameLabel="Source"
           rows={data.sources}
-          size={byViews}
           columns={sourceColumns}
         />
-        <BarTable
-          title="Most viewed pages"
+        <PieTable
+          title="Pages visited"
+          description="Share of page views by page."
           nameLabel="Page"
           rows={data.pages}
-          size={byViews}
           columns={pageColumns}
           format={pageName}
         />
-        <BarTable
+        <PieTable
           title="First page of a visit"
+          description="Share of page views by where the visit began."
           nameLabel="Page"
-          rows={data.landings.toSorted((a, b) => b.visits - a.visits)}
-          size={byVisits}
-          columns={[visitsColumn, inquiriesColumn]}
+          rows={data.landings}
+          columns={sourceColumns}
           format={pageName}
         />
         <BarTable
@@ -196,7 +211,7 @@ function Dashboard({ data, firstDay }: { data: Analytics; firstDay: string | nul
 
       <SiteSpeed vitals={data.vitals} />
 
-      <div className="grid grid-cols-1 gap-x-16 gap-y-14 md:grid-cols-2 2xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
         <BarTable
           title="Slowest pages"
           description="Time until the main content is shown."
@@ -253,8 +268,8 @@ export default function AdminAnalytics() {
     <section>
       <title>Analytics | Briggs Davis</title>
 
-      <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
-        <h1 className="text-5xl font-semibold tracking-tight sm:text-6xl">Analytics</h1>
+      <div className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-4 px-1">
+        <h1 className="text-3xl font-semibold tracking-tight">Analytics</h1>
         {overview ? (
           <p className="flex items-center gap-2 text-sm">
             <span
@@ -267,7 +282,7 @@ export default function AdminAnalytics() {
         ) : null}
       </div>
 
-      <fieldset className="mb-10 flex w-fit max-w-full flex-wrap gap-1 rounded-3xl bg-secondary p-1 text-sm">
+      <fieldset className="mb-4 flex w-fit max-w-full flex-wrap gap-1 rounded-3xl bg-secondary p-1 text-sm">
         <legend className="sr-only">Period</legend>
         {ranges.map(({ days, label }) => (
           <button
@@ -291,7 +306,7 @@ export default function AdminAnalytics() {
           <div key={shown.range} className="animate-admin-enter">
             <Dashboard data={shown} firstDay={overview.firstDay} />
           </div>
-          <p className="mt-16 max-w-prose border-t border-border/40 pt-4 text-sm text-muted-foreground">
+          <p className="mt-6 max-w-prose px-1 text-sm text-muted-foreground">
             {overview.firstDay
               ? `Counting since ${formatDay(overview.firstDay)}. `
               : "Counting starts with the next visit. "}
@@ -301,7 +316,7 @@ export default function AdminAnalytics() {
           </p>
         </div>
       ) : (
-        <output className="block border-t border-border/40 py-10 text-sm text-muted-foreground">
+        <output className="admin-card block text-sm text-muted-foreground">
           Loading analytics…
         </output>
       )}

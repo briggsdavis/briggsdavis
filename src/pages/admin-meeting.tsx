@@ -150,17 +150,17 @@ function MeetingPage({ meeting }: { meeting: Meeting }) {
       </Link>
 
       {editingDetails ? (
-        <MeetingForm
-          meeting={meeting}
-          onSave={(details) => update({ id, ...details })}
-          close={() => setEditingDetails(false)}
-        />
+        <div className="admin-card mt-2 mb-4 py-0">
+          <MeetingForm
+            meeting={meeting}
+            onSave={(details) => update({ id, ...details })}
+            close={() => setEditingDetails(false)}
+          />
+        </div>
       ) : (
-        <div className="mt-8 mb-10 flex animate-admin-enter flex-wrap items-end justify-between gap-6">
+        <div className="admin-card mt-2 mb-4 flex animate-admin-enter flex-wrap items-center justify-between gap-6">
           <div className="min-w-0">
-            <h1 className="text-4xl font-semibold tracking-tight wrap-anywhere sm:text-5xl">
-              {title}
-            </h1>
+            <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">{title}</h1>
             <p className="mt-3 text-muted-foreground">{formatMeetingDate(date)}</p>
           </div>
           <div className="flex items-start">
@@ -231,7 +231,7 @@ function MeetingPage({ meeting }: { meeting: Meeting }) {
       ) : null}
 
       {open === "new" ? (
-        <div className="border-b border-border/40 py-8">
+        <div className="admin-card mt-4">
           <SectionForm onSave={(fields) => addSection({ meeting: id, ...fields })} close={close} />
         </div>
       ) : (
@@ -239,7 +239,7 @@ function MeetingPage({ meeting }: { meeting: Meeting }) {
           type="button"
           onClick={() => setOpen("new")}
           disabled={open !== undefined}
-          className={`${secondaryButton} mt-8`}
+          className={`${secondaryButton} mt-4`}
         >
           Add section
         </button>

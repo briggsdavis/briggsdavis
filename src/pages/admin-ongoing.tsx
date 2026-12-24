@@ -80,38 +80,40 @@ export default function AdminOngoing() {
     <section>
       <title>Ongoing | Briggs Davis</title>
 
-      <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
-        <h1 className="text-5xl font-semibold tracking-tight sm:text-6xl">Ongoing</h1>
+      <div className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-4 px-1">
+        <h1 className="text-3xl font-semibold tracking-tight">Ongoing</h1>
         <Link to={routes.adminNewOngoing} className={primaryButton}>
           New project
         </Link>
       </div>
 
       {projects === undefined ? (
-        <output className="block border-t border-border/40 py-10 text-sm text-muted-foreground">
+        <output className="admin-card block text-sm text-muted-foreground">
           Loading projects…
         </output>
       ) : projects.length === 0 ? (
-        <p className="border-t border-border/40 py-12 text-muted-foreground">
-          No ongoing projects yet.
-        </p>
+        <p className="admin-card text-muted-foreground">No ongoing projects yet.</p>
       ) : (
-        <div className="grid grid-cols-1 gap-12">
+        <div className="grid grid-cols-1 gap-4">
           {(["active", "pipeline"] as const).map((status) => {
             const group = projects.filter((project) => project.status === status)
 
             return (
-              <section key={status} aria-labelledby={`ongoing-${status}`}>
-                <h2 id={`ongoing-${status}`} className="mb-4 text-lg font-medium">
+              <section
+                key={status}
+                aria-labelledby={`ongoing-${status}`}
+                className="admin-card pb-1"
+              >
+                <h2 id={`ongoing-${status}`} className="mb-4 text-lg font-medium tracking-tight">
                   {statusLabels[status]}{" "}
                   <span className="font-normal text-muted-foreground">{group.length}</span>
                 </h2>
                 {group.length === 0 ? (
-                  <p className="border-y border-border/40 py-8 text-sm text-muted-foreground">
+                  <p className="border-t border-border/40 py-6 text-sm text-muted-foreground">
                     {status === "active" ? "No active projects." : "Nothing in the pipeline."}
                   </p>
                 ) : (
-                  <ul className="divide-y divide-border/40 border-y border-border/40">
+                  <ul className="divide-y divide-border/40 border-t border-border/40">
                     {group.map((project) => (
                       <OngoingRow key={project._id} project={project} />
                     ))}

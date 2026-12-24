@@ -159,8 +159,8 @@ export default function AdminResources() {
     <section>
       <title>Resources | Briggs Davis</title>
 
-      <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
-        <h1 className="text-5xl font-semibold tracking-tight sm:text-6xl">Resources</h1>
+      <div className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-4 px-1">
+        <h1 className="text-3xl font-semibold tracking-tight">Resources</h1>
         {creating ? null : (
           <button type="button" onClick={() => setCreating(true)} className={primaryButton}>
             New resource
@@ -169,7 +169,7 @@ export default function AdminResources() {
       </div>
 
       <Collapse open={creating}>
-        <div className="border-t border-border/40">
+        <div className="admin-card mb-4 py-0">
           <ResourceForm
             key={formKey}
             close={() => {
@@ -181,13 +181,13 @@ export default function AdminResources() {
       </Collapse>
 
       {status === "LoadingFirstPage" ? (
-        <output className="block border-t border-border/40 py-10 text-sm text-muted-foreground">
+        <output className="admin-card block text-sm text-muted-foreground">
           Loading resources…
         </output>
       ) : results.length === 0 ? (
-        <p className="border-t border-border/40 py-12 text-muted-foreground">No resources yet.</p>
+        <p className="admin-card text-muted-foreground">No resources yet.</p>
       ) : (
-        <ul className="animate-admin-enter divide-y divide-border/40 border-y border-border/40">
+        <ul className="admin-card animate-admin-enter divide-y divide-border/40 py-1">
           {results.map((resource) => (
             <li key={resource._id}>
               <Resource resource={resource} />
@@ -201,7 +201,7 @@ export default function AdminResources() {
           type="button"
           onClick={() => loadMore(20)}
           disabled={status === "LoadingMore"}
-          className={`${secondaryButton} mt-8`}
+          className={`${secondaryButton} mt-4`}
         >
           {status === "LoadingMore" ? "Loading…" : "Load more"}
         </button>

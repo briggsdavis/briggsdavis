@@ -1,7 +1,7 @@
 import { useMutation } from "convex/react"
 import { ConvexError } from "convex/values"
 import { ChevronDown } from "lucide-react"
-import { useEffect, useRef, useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react"
 import { reportInquiry } from "@/lib/visit"
 import { api } from "../../convex/_generated/api"
 import type { Doc } from "../../convex/_generated/dataModel"
@@ -17,7 +17,15 @@ const inquiryTypes = [
   "Something else",
 ] as const satisfies readonly Doc<"inquiries">["type"][]
 
+const subscribe = () => () => {}
+
 export default function InquiryForm() {
+  // Off in the server HTML, where submitting would put the answers in the address bar.
+  const ready = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  )
   const formRef = useRef<HTMLFormElement | null>(null)
   const create = useMutation(api.inquiries.create)
   const [pending, setPending] = useState(false)
@@ -89,9 +97,10 @@ export default function InquiryForm() {
 
   return (
     <form ref={formRef} onSubmit={submit} aria-label="Project inquiry" aria-busy={pending}>
-      <fieldset disabled={pending} className="grid gap-10 disabled:opacity-60">
+      <fieldset disabled={pending || !ready} className="grid gap-10 disabled:opacity-60">
         <div className="grid gap-10 sm:grid-cols-2">
           <label
+            data-entrance
             data-visible={entryVisible ? "" : undefined}
             className={`${formRiseClass} grid gap-1 text-sm font-medium [transition-delay:0ms]`}
           >
@@ -105,6 +114,7 @@ export default function InquiryForm() {
             />
           </label>
           <label
+            data-entrance
             data-visible={entryVisible ? "" : undefined}
             className={`${formRiseClass} grid gap-1 text-sm font-medium [transition-delay:90ms]`}
           >
@@ -120,6 +130,7 @@ export default function InquiryForm() {
           </label>
         </div>
         <label
+          data-entrance
           data-visible={entryVisible ? "" : undefined}
           className={`${formRiseClass} grid gap-1 text-sm font-medium [transition-delay:180ms]`}
         >
@@ -137,6 +148,7 @@ export default function InquiryForm() {
           </span>
         </label>
         <label
+          data-entrance
           data-visible={entryVisible ? "" : undefined}
           className={`${formRiseClass} grid gap-1 text-sm font-medium [transition-delay:270ms]`}
         >
@@ -155,6 +167,7 @@ export default function InquiryForm() {
         </label>
         <button
           type="submit"
+          data-entrance
           data-visible={entryVisible ? "" : undefined}
           className={`${formRiseClass} min-h-12 justify-self-start rounded-full bg-black px-8 text-sm font-medium text-white [transition-delay:360ms] hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-4 disabled:cursor-wait`}
         >

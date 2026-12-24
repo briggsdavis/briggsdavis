@@ -10,8 +10,8 @@
     <title data-seo>Briggs Davis</title>
     <!--seo-end-->
 
-    <!-- The server HTML is for crawlers and visitors without JavaScript. Browsers keep it hidden
-    until the app takes over, so entrance animations start from a blank page. -->
+    <!-- The server HTML starts hidden, so entrance animations can play from a blank page. If the
+    app is not ready soon, the page is shown as it is and the app takes over in place. -->
     <style>
       html.app-loading #root {
         visibility: hidden;
@@ -19,7 +19,10 @@
     </style>
     <script>
       document.documentElement.classList.add("app-loading")
-      setTimeout(() => document.documentElement.classList.remove("app-loading"), 4000)
+      setTimeout(() => {
+        const page = document.documentElement.classList
+        if (page.contains("app-loading")) page.replace("app-loading", "server-shown")
+      }, 1500)
     </script>
   </head>
 

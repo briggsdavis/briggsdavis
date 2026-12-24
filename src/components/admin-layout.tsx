@@ -1,11 +1,11 @@
 import { useAuthActions } from "@convex-dev/auth/react"
 import { useConvexAuth } from "convex/react"
-import { ArrowUpRight, Menu, X } from "lucide-react"
+import { Menu, X } from "lucide-react"
 import { useEffect, useState } from "react"
-import { Link, Navigate, Outlet, useLocation } from "react-router"
+import { Navigate, Outlet, useLocation } from "react-router"
 import { routes } from "@/app/routes"
-import AdminSidebar from "@/components/admin-sidebar"
-import { iconButton, quietButton } from "@/lib/button-class"
+import AdminSidebar, { StudioLogo } from "@/components/admin-sidebar"
+import { iconButton } from "@/lib/button-class"
 
 export default function AdminLayout() {
   const { isLoading, isAuthenticated } = useConvexAuth()
@@ -52,42 +52,16 @@ export default function AdminLayout() {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-4 border-b border-border/40 bg-background px-4 sm:px-6">
-        <Link
-          to={routes.admin}
-          className="flex items-center gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4"
-          aria-label="Briggs Davis studio"
-        >
-          <img src="/brand/logo.png" alt="" className="size-8 object-contain" />
-          <span className="text-lg font-semibold tracking-tight">Studio</span>
-        </Link>
-
-        <div className="flex items-center gap-1 text-sm sm:gap-2">
-          <Link
-            to={routes.home}
-            className={`${quietButton} group text-muted-foreground hover:text-foreground`}
-          >
-            View site{" "}
-            <ArrowUpRight
-              aria-hidden="true"
-              className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
-          </Link>
-          <button
-            type="button"
-            onClick={logout}
-            disabled={pending}
-            className={`${quietButton} font-medium`}
-          >
-            {pending ? "Logging out…" : "Log out"}
-          </button>
+      <div className="flex flex-col gap-4 p-3 md:flex-row md:items-start md:p-4">
+        <header className="admin-card sticky top-3 z-40 flex items-center justify-between p-3 pl-4 md:hidden">
+          <StudioLogo />
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
             aria-controls="admin-sidebar"
             aria-label="Menu"
-            className={`${iconButton} -mr-2 md:hidden`}
+            className={iconButton}
           >
             {menuOpen ? (
               <X aria-hidden="true" className="size-5" />
@@ -95,16 +69,19 @@ export default function AdminLayout() {
               <Menu aria-hidden="true" className="size-5" />
             )}
           </button>
-        </div>
-      </header>
+        </header>
 
-      <div className="md:flex">
-        <AdminSidebar menuOpen={menuOpen} closeMenu={() => setMenuOpen(false)} />
+        <AdminSidebar
+          menuOpen={menuOpen}
+          closeMenu={() => setMenuOpen(false)}
+          logout={logout}
+          loggingOut={pending}
+        />
 
         <main
           id="admin-content"
           tabIndex={-1}
-          className="min-w-0 flex-1 px-4 py-8 outline-none sm:px-6 sm:py-10"
+          className="w-full min-w-0 flex-1 py-1 outline-none md:py-2"
         >
           {error ? (
             <p role="alert" className="mb-8 text-sm text-red-800">

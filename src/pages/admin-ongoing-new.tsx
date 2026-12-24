@@ -54,16 +54,14 @@ export default function AdminOngoingNew() {
   return (
     <section>
       <title>New ongoing project | Briggs Davis</title>
-      <h1 className="mb-10 text-4xl font-semibold tracking-tight sm:text-5xl">
-        New ongoing project
-      </h1>
+      <h1 className="mb-6 px-1 text-3xl font-semibold tracking-tight">New ongoing project</h1>
 
       <form onSubmit={save} aria-busy={pending}>
         <fieldset
           disabled={pending}
-          className="grid min-w-0 gap-10 disabled:opacity-60 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+          className="grid min-w-0 gap-4 disabled:opacity-60 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
         >
-          <div className="grid content-start gap-6">
+          <div className="admin-card grid content-start gap-6">
             <label className="grid gap-2 text-sm">
               Title
               <input className={inputClass} name="title" maxLength={120} required />
@@ -102,7 +100,7 @@ export default function AdminOngoingNew() {
             />
           </div>
 
-          <div className="flex items-center gap-3 border-t border-border/40 pt-8 lg:col-span-2">
+          <div className="admin-card flex items-center gap-3 py-4 lg:col-span-2">
             <button type="submit" className={primaryButton}>
               {pending ? "Creating…" : "Create project"}
             </button>

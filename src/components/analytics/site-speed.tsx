@@ -60,13 +60,13 @@ const rate = (value: number, [good, poor]: [number, number]) =>
 
 export default function SiteSpeed({ vitals }: { vitals: Analytics["vitals"] }) {
   return (
-    <section>
-      <h2 className="text-xl font-medium tracking-tight">Site speed</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
+    <section className="admin-card">
+      <h2 className="text-lg font-medium tracking-tight">Site speed</h2>
+      <p className="mt-0.5 text-sm text-muted-foreground">
         Measured in real visitors’ browsers. Three out of four visits were at least this fast.
       </p>
 
-      <ul className="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-2 xl:grid-cols-5">
+      <ul className="mt-5 grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-5">
         {metrics.map(({ key, label, meaning, limits, format }) => {
           const values = vitals[key]
           const value = percentile75(values)

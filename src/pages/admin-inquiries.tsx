@@ -15,14 +15,13 @@ export default function AdminInquiries() {
   return (
     <section aria-labelledby="admin-heading">
       <title>Inquiries • Briggs Davis</title>
-      <div className="pb-10">
-        <h1 id="admin-heading" className="text-5xl font-semibold tracking-tight sm:text-6xl">
+      <div className="mb-6 px-1">
+        <h1 id="admin-heading" className="text-3xl font-semibold tracking-tight">
           Inquiries
         </h1>
-        <p className="mt-4 text-muted-foreground">The next conversation.</p>
       </div>
 
-      <fieldset className="mb-8 flex gap-2">
+      <fieldset className="mb-4 flex gap-2">
         <legend className="sr-only">Inquiry status</legend>
         {[false, true].map((value) => (
           <button
@@ -38,15 +37,15 @@ export default function AdminInquiries() {
       </fieldset>
 
       {status === "LoadingFirstPage" ? (
-        <output className="block border-t border-border/40 py-12 text-sm text-muted-foreground">
+        <output className="admin-card block text-sm text-muted-foreground">
           Loading inquiries…
         </output>
       ) : results.length === 0 ? (
-        <output className="block border-t border-border/40 py-12 text-sm text-muted-foreground">
+        <output className="admin-card block text-sm text-muted-foreground">
           {archived ? "Nothing archived." : "All quiet. New inquiries will appear here."}
         </output>
       ) : (
-        <ul className="animate-admin-enter divide-y divide-border/40 border-y border-border/40">
+        <ul className="admin-card animate-admin-enter divide-y divide-border/40 py-1">
           {results.map((inquiry) => (
             <li key={inquiry._id}>
               <Inquiry inquiry={inquiry} />
@@ -60,7 +59,7 @@ export default function AdminInquiries() {
           type="button"
           onClick={() => loadMore(20)}
           disabled={status === "LoadingMore"}
-          className={`${secondaryButton} mt-8`}
+          className={`${secondaryButton} mt-4`}
         >
           {status === "LoadingMore" ? "Loading…" : "Load more"}
         </button>

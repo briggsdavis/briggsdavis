@@ -116,8 +116,8 @@ export default function AdminMeetings() {
     <section>
       <title>Meeting notes | Briggs Davis</title>
 
-      <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
-        <h1 className="text-5xl font-semibold tracking-tight sm:text-6xl">Meeting notes</h1>
+      <div className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-4 px-1">
+        <h1 className="text-3xl font-semibold tracking-tight">Meeting notes</h1>
         {creating ? null : (
           <button type="button" onClick={() => setCreating(true)} className={primaryButton}>
             New meeting
@@ -126,7 +126,7 @@ export default function AdminMeetings() {
       </div>
 
       <Collapse open={creating}>
-        <div className="border-t border-border/40">
+        <div className="admin-card mb-4 py-0">
           <MeetingForm
             key={formKey}
             onSave={async (details) => navigate(routes.adminMeeting(await create(details)))}
@@ -139,7 +139,7 @@ export default function AdminMeetings() {
       </Collapse>
 
       {meetings?.length ? (
-        <search className="mb-8 flex flex-wrap items-end gap-4">
+        <search className="admin-card mb-4 flex flex-wrap items-end gap-4 py-4">
           <label className="relative min-w-0 flex-1 basis-64">
             <span className="sr-only">Search meeting and section titles</span>
             <Search
@@ -197,11 +197,11 @@ export default function AdminMeetings() {
       ) : null}
 
       {shown === undefined ? (
-        <output className="block border-t border-border/40 py-10 text-sm text-muted-foreground">
+        <output className="admin-card block text-sm text-muted-foreground">
           Loading meetings…
         </output>
       ) : shown.length === 0 ? (
-        <p className="border-t border-border/40 py-12 text-muted-foreground">
+        <p className="admin-card text-muted-foreground">
           {filtered ? "No meetings match." : "No meetings yet."}
         </p>
       ) : (

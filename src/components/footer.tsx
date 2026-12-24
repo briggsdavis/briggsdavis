@@ -45,6 +45,7 @@ const Footer = () => {
       <div className="site-frame [container-type:inline-size] relative z-10 flex min-h-0 flex-1 flex-col self-stretch">
         <div
           data-no-text-reveal
+          data-entrance
           data-visible={visible ? "" : undefined}
           className="mt-auto w-full shrink-0 translate-y-full text-foreground opacity-0 transition-[opacity,transform] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] data-[visible]:translate-y-0 data-[visible]:opacity-100 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none"
         >

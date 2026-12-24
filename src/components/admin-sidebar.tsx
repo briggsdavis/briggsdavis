@@ -1,22 +1,77 @@
 import { useQuery } from "convex/react"
-import { ChevronDown } from "lucide-react"
+import {
+  ChartPie,
+  ChevronDown,
+  Folder,
+  Images,
+  Inbox,
+  Library,
+  ListChecks,
+  LogOut,
+  NotebookPen,
+  PanelsTopLeft,
+  SquareArrowOutUpRight,
+  type LucideIcon,
+} from "lucide-react"
 import { useState } from "react"
-import { NavLink, useLocation } from "react-router"
+import { Link, NavLink, useLocation } from "react-router"
 import { routes } from "@/app/routes"
 import Collapse from "@/components/collapse"
+import NavIcon from "@/components/nav-icon"
 import { iconButton } from "@/lib/button-class"
 import { completion, statusLabels } from "@/lib/ongoing"
 import { api } from "../../convex/_generated/api"
 
-const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `flex min-h-11 flex-1 items-center rounded-lg px-4 text-sm font-medium transition duration-200 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 ${isActive ? "bg-black text-white" : "text-muted-foreground hover:bg-card hover:text-foreground"}`
+const itemClass = (active = false) =>
+  `admin-nav-item flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-sm font-medium transition duration-200 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 ${active ? "bg-black text-white" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`
+
+const chevronClass = (open: boolean) =>
+  `size-4 shrink-0 transition-transform duration-300 motion-reduce:transition-none ${open ? "rotate-180" : ""}`
+
+function Item({
+  to,
+  label,
+  Icon,
+  end,
+  onClick,
+}: {
+  to: string
+  label: string
+  Icon: LucideIcon
+  end?: boolean
+  onClick: () => void
+}) {
+  return (
+    <NavLink to={to} end={end} onClick={onClick} className={({ isActive }) => itemClass(isActive)}>
+      <NavIcon Icon={Icon} />
+      {label}
+    </NavLink>
+  )
+}
+
+export function StudioLogo() {
+  return (
+    <Link
+      to={routes.admin}
+      className="flex items-center gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4"
+      aria-label="Briggs Davis studio"
+    >
+      <img src="/brand/logo.png" alt="" className="size-8 object-contain" />
+      <span className="text-lg font-semibold tracking-tight">Studio</span>
+    </Link>
+  )
+}
 
 export default function AdminSidebar({
   menuOpen,
   closeMenu,
+  logout,
+  loggingOut,
 }: {
   menuOpen: boolean
   closeMenu: () => void
+  logout: () => void
+  loggingOut: boolean
 }) {
   const { pathname } = useLocation()
   const projects = useQuery(api.ongoing.list)
@@ -29,12 +84,14 @@ export default function AdminSidebar({
   return (
     <aside
       id="admin-sidebar"
-      className={`${menuOpen ? "block" : "hidden"} border-b border-border/40 p-3 md:sticky md:top-16 md:block md:h-[calc(100svh-4rem)] md:w-60 md:shrink-0 md:overflow-y-auto md:border-r md:border-b-0`}
+      className={`${menuOpen ? "flex" : "hidden"} admin-card flex-col gap-6 p-3 md:sticky md:top-4 md:flex md:h-[calc(100svh-2rem)] md:w-64 md:shrink-0 md:overflow-y-auto`}
     >
+      <div className="hidden px-3 pt-3 md:block">
+        <StudioLogo />
+      </div>
+
       <nav aria-label="Admin" className="grid grid-cols-1 gap-1">
-        <NavLink to={routes.admin} end onClick={closeMenu} className={linkClass}>
-          Analytics
-        </NavLink>
+        <Item to={routes.admin} end label="Analytics" Icon={ChartPie} onClick={closeMenu} />
 
         <div>
           <button
@@ -42,40 +99,41 @@ export default function AdminSidebar({
             onClick={() => setContentOpen((open) => !open)}
             aria-expanded={contentOpen}
             aria-controls="admin-content-links"
-            className={`${linkClass({ isActive: false })} w-full cursor-pointer justify-between pr-3 text-left`}
+            className={`${itemClass()} w-full`}
           >
-            Website content
-            <ChevronDown
-              aria-hidden="true"
-              className={`size-4 transition-transform duration-300 motion-reduce:transition-none ${contentOpen ? "rotate-180" : ""}`}
-            />
+            <NavIcon Icon={PanelsTopLeft} />
+            <span className="flex-1">Website content</span>
+            <ChevronDown aria-hidden="true" className={chevronClass(contentOpen)} />
           </button>
 
           <Collapse id="admin-content-links" open={contentOpen}>
-            <ul className="mt-1 ml-4 border-l border-border/40 pl-2">
+            <ul className="mt-1 ml-5 border-l border-border/60 pl-2">
               <li className="flex">
-                <NavLink to={routes.adminProjects} onClick={closeMenu} className={linkClass}>
-                  Projects
-                </NavLink>
+                <Item
+                  to={routes.adminProjects}
+                  label="Projects"
+                  Icon={Images}
+                  onClick={closeMenu}
+                />
               </li>
             </ul>
           </Collapse>
         </div>
 
-        <NavLink to={routes.adminInquiries} onClick={closeMenu} className={linkClass}>
-          Inquiries
-        </NavLink>
+        <Item to={routes.adminInquiries} label="Inquiries" Icon={Inbox} onClick={closeMenu} />
 
         <div>
           <div className="flex items-center gap-1">
-            <NavLink
+            <Item
               to={routes.adminOngoing}
               end
-              onClick={() => setExpanded(true)}
-              className={linkClass}
-            >
-              Ongoing
-            </NavLink>
+              label="Ongoing"
+              Icon={ListChecks}
+              onClick={() => {
+                setExpanded(true)
+                closeMenu()
+              }}
+            />
             <button
               type="button"
               onClick={() => setExpanded((open) => !open)}
@@ -84,15 +142,12 @@ export default function AdminSidebar({
               aria-label="Ongoing projects"
               className={iconButton}
             >
-              <ChevronDown
-                aria-hidden="true"
-                className={`size-4 transition-transform duration-300 motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`}
-              />
+              <ChevronDown aria-hidden="true" className={chevronClass(expanded)} />
             </button>
           </div>
 
           <Collapse id="admin-ongoing-links" open={expanded}>
-            <ul className="mt-1 ml-4 border-l border-border/40 pl-2">
+            <ul className="mt-1 ml-5 border-l border-border/60 pl-2">
               {projects?.length === 0 ? (
                 <li className="px-3 py-2 text-sm text-muted-foreground">No ongoing projects.</li>
               ) : null}
@@ -101,16 +156,16 @@ export default function AdminSidebar({
                   <NavLink
                     to={routes.adminOngoingProject(project._id)}
                     onClick={closeMenu}
+                    title={statusLabels[project.status]}
                     className={({ isActive }) =>
-                      `flex min-h-10 items-center justify-between gap-3 rounded-lg px-3 text-sm transition duration-200 focus-visible:outline-2 active:scale-[0.97] ${isActive ? "bg-secondary font-medium" : "text-muted-foreground hover:bg-card hover:text-foreground"}`
+                      `admin-nav-item flex min-h-10 items-center gap-2.5 rounded-lg px-3 text-sm transition duration-200 focus-visible:outline-2 active:scale-[0.97] ${isActive ? "bg-secondary font-medium" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`
                     }
                   >
-                    <span
-                      aria-hidden="true"
-                      title={statusLabels[project.status]}
-                      className={`size-2 shrink-0 rounded-full border transition-colors ${project.status === "active" ? "border-green-600 bg-green-600" : "border-muted-foreground"}`}
+                    <NavIcon
+                      Icon={Folder}
+                      className={project.status === "active" ? "text-green-700" : ""}
                     />
-                    <span className="min-w-0 flex-1 truncate">
+                    <span className="relative min-w-0 flex-1 truncate">
                       {project.title}
                       <span className="sr-only">, {statusLabels[project.status]}</span>
                     </span>
@@ -124,13 +179,25 @@ export default function AdminSidebar({
           </Collapse>
         </div>
 
-        <NavLink to={routes.adminMeetings} onClick={closeMenu} className={linkClass}>
-          Meeting notes
-        </NavLink>
-        <NavLink to={routes.adminResources} onClick={closeMenu} className={linkClass}>
-          Resources
-        </NavLink>
+        <Item
+          to={routes.adminMeetings}
+          label="Meeting notes"
+          Icon={NotebookPen}
+          onClick={closeMenu}
+        />
+        <Item to={routes.adminResources} label="Resources" Icon={Library} onClick={closeMenu} />
       </nav>
+
+      <div className="mt-auto grid grid-cols-1 gap-1 border-t border-border/60 pt-3">
+        <Link to={routes.home} className={itemClass()}>
+          <NavIcon Icon={SquareArrowOutUpRight} />
+          View site
+        </Link>
+        <button type="button" onClick={logout} disabled={loggingOut} className={itemClass()}>
+          <NavIcon Icon={LogOut} />
+          {loggingOut ? "Logging out…" : "Log out"}
+        </button>
+      </div>
     </aside>
   )
 }

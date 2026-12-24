@@ -124,13 +124,13 @@ export default function ProjectForm({
         </Link>
       )}
 
-      <h1 className="mt-8 mb-12 text-4xl font-semibold tracking-tight sm:text-5xl">
+      <h1 className="mt-2 mb-6 px-1 text-3xl font-semibold tracking-tight">
         {project ? "Edit project" : "New project"}
       </h1>
 
       <form onSubmit={save} aria-busy={pending}>
-        <fieldset disabled={pending} className="grid gap-10 disabled:opacity-60">
-          <div className="grid gap-6 sm:grid-cols-2">
+        <fieldset disabled={pending} className="grid gap-4 disabled:opacity-60">
+          <div className="admin-card grid gap-6 sm:grid-cols-2">
             <label className="grid gap-2 text-sm">
               Title
               <input
@@ -171,7 +171,7 @@ export default function ProjectForm({
             </label>
           </div>
 
-          <div className="grid gap-6 border-t border-border/40 pt-8 sm:grid-cols-2">
+          <div className="admin-card grid gap-6 sm:grid-cols-2">
             <div className="grid content-start gap-4">
               <label className="grid gap-3 text-sm">
                 Cover
@@ -241,7 +241,7 @@ export default function ProjectForm({
             </div>
           </div>
 
-          <label className="grid gap-3 border-t border-border/40 pt-8 text-sm">
+          <label className="admin-card grid gap-3 text-sm">
             Content
             <span className="text-xs text-muted-foreground">
               Plain text. Paragraph breaks are preserved.
@@ -256,7 +256,7 @@ export default function ProjectForm({
             />
           </label>
 
-          <label className="flex items-center gap-3 text-sm">
+          <label className="admin-card flex items-center gap-3 py-4 text-sm">
             <input
               type="checkbox"
               name="featured"
@@ -266,7 +266,7 @@ export default function ProjectForm({
             Featured
           </label>
 
-          <div className="flex items-center gap-3 border-t border-border/40 pt-8">
+          <div className="admin-card flex items-center gap-3 py-4">
             <button type="submit" className={primaryButton}>
               {pending ? "Saving…" : project ? "Save changes" : "Create project"}
             </button>

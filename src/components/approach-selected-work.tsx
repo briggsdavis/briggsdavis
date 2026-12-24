@@ -57,6 +57,7 @@ const ProjectCard = ({ project }: { project: FeaturedProject }) => {
       >
         <div
           ref={revealRef}
+          data-entrance
           className={`aspect-[4/3] overflow-hidden bg-card transition-[opacity,filter,transform] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
             visible ? "blur-0 scale-100 opacity-100" : "scale-[1.02] opacity-0 blur-xl"
           }`}
