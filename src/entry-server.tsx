@@ -156,6 +156,16 @@ async function renderPage(pathname: string) {
     : new Response(page(seo, body, preloaded), { headers: { ...html, ...cached } })
 }
 
+// Shown while a client rendered page downloads its code. It looks like the admin's own message.
+const loading = renderToString(
+  <output
+    data-loading
+    className="flex min-h-svh items-center justify-center text-sm text-muted-foreground"
+  >
+    One moment…
+  </output>,
+)
+
 const isPrivate = (pathname: string) =>
   pathname === routes.login ||
   pathname === routes.signup ||
@@ -182,9 +192,12 @@ async function respond(request: Request, context?: NetlifyContext) {
 
   // The admin and sign-in pages stay client rendered.
   if (isPrivate(pathname))
-    return new Response(page(getSeo(pathname.startsWith(routes.admin) ? routes.admin : pathname)), {
-      headers: { ...html, ...uncached, "X-Robots-Tag": "noindex, nofollow" },
-    })
+    return new Response(
+      page(getSeo(pathname.startsWith(routes.admin) ? routes.admin : pathname), loading),
+      {
+        headers: { ...html, ...uncached, "X-Robots-Tag": "noindex, nofollow" },
+      },
+    )
 
   try {
     if (pathname === "/sitemap.xml")

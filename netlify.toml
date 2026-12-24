@@ -2,3 +2,9 @@
 # Convex functions are deployed separately with `bunx convex deploy`.
 [context.production.environment]
 VITE_CONVEX_URL = "https://capable-spaniel-393.convex.cloud"
+
+# The names of these files change with their content, so a copy never goes out of date.
+[[headers]]
+for = "/assets/*"
+[headers.values]
+Cache-Control = "public, max-age=31536000, immutable"

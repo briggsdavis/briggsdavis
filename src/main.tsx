@@ -29,7 +29,8 @@ function routerReady() {
 }
 
 function start() {
-  const hasServerPage = root.childElementCount > 0
+  // Private pages come with only a loading message, which the app replaces like a blank page.
+  const hasServerPage = root.childElementCount > 0 && !root.querySelector("[data-loading]")
 
   // The page's code failed to download. The server HTML still reads and links work without it.
   if (router.state.errors && hasServerPage) {
@@ -39,7 +40,7 @@ function start() {
   }
 
   const preloaded = readPreloaded()
-  const shown = page.contains("server-shown")
+  const shown = hasServerPage && page.contains("server-shown")
   const { scrollY } = window
   const { key } = router.state.location
   if (shown) {
@@ -49,7 +50,7 @@ function start() {
   } else {
     // Clear the server HTML before revealing the root, so it never flashes.
     root.replaceChildren()
-    page.remove("app-loading")
+    page.remove("app-loading", "server-shown")
   }
 
   // Rendering in one step replaces a visible server page without a blank frame.
