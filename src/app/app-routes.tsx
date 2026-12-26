@@ -75,6 +75,10 @@ export const appRoutes: RouteObject[] = [
             path: routes.adminResources,
             lazy: lazyComponent(() => import("@/pages/admin-resources")),
           },
+          {
+            path: routes.adminInternships,
+            lazy: lazyComponent(() => import("@/pages/admin-internships")),
+          },
         ],
       },
       {

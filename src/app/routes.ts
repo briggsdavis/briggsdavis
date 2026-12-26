@@ -20,6 +20,7 @@ export const routes = {
   adminMeetings: "/admin/meetings",
   adminMeeting: (id: string) => `/admin/meetings/${id}`,
   adminResources: "/admin/resources",
+  adminInternships: "/admin/internships",
 } as const
 
 export const primaryNavigation = [

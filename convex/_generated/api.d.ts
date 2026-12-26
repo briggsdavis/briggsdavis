@@ -11,8 +11,10 @@
 import type * as analytics from "../analytics.js";
 import type * as auth from "../auth.js";
 import type * as inquiries from "../inquiries.js";
+import type * as internships from "../internships.js";
 import type * as meetings from "../meetings.js";
 import type * as model_admin from "../model/admin.js";
+import type * as model_internships from "../model/internships.js";
 import type * as model_steps from "../model/steps.js";
 import type * as model_visits from "../model/visits.js";
 import type * as ongoing from "../ongoing.js";
@@ -30,8 +32,10 @@ declare const fullApi: ApiFromModules<{
   analytics: typeof analytics;
   auth: typeof auth;
   inquiries: typeof inquiries;
+  internships: typeof internships;
   meetings: typeof meetings;
   "model/admin": typeof model_admin;
+  "model/internships": typeof model_internships;
   "model/steps": typeof model_steps;
   "model/visits": typeof model_visits;
   ongoing: typeof ongoing;

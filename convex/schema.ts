@@ -54,6 +54,20 @@ export default defineSchema({
     title: v.string(),
     content: v.string(),
   }),
+  // Everyone in the admin reads these, one account edits them. See canEditInternships.
+  internships: defineTable({
+    company: v.string(),
+    location: v.string(),
+    role: v.string(),
+    // Calendar dates, YYYY-MM-DD, or empty while unknown.
+    deadline: v.string(),
+    start: v.string(),
+    end: v.string(),
+    link: v.string(),
+    sent: v.boolean(),
+    // Whether the internship covers housing. Ignored where housing is already sorted.
+    housing: v.union(v.literal("unknown"), v.literal("covered"), v.literal("notCovered")),
+  }),
   meetings: defineTable({
     title: v.string(),
     // A calendar date, YYYY-MM-DD.

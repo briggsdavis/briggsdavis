@@ -1,5 +1,6 @@
 import { useQuery } from "convex/react"
 import {
+  BriefcaseBusiness,
   ChartPie,
   ChevronDown,
   Folder,
@@ -205,6 +206,12 @@ export default function AdminSidebar({
           </div>
 
           <Item to={routes.adminResources} label="Resources" Icon={Library} onClick={closeMenu} />
+          <Item
+            to={routes.adminInternships}
+            label="Internship Hunt"
+            Icon={BriefcaseBusiness}
+            onClick={closeMenu}
+          />
           <Item to={routes.adminInquiries} label="Inquiries" Icon={Inbox} onClick={closeMenu} />
         </nav>
       </PillGroup>
